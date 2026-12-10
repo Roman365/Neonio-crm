@@ -37,7 +37,8 @@ def foot():
 <div><h4>Послуги</h4><ul>{sv}</ul></div>
 <div><h4>Контакти</h4><ul class="ct"><li>{ic("phone")}<a href="tel:{PHONE}">{PHONE_TXT}</a></li><li>{ic("ig")}<a href="https://instagram.com/neonio.ua" target="_blank" rel="noopener">@neonio.ua</a></li><li>{ic("tg")}<a href="https://t.me/neonio_ua" target="_blank" rel="noopener">@neonio_ua</a></li><li>{ic("vb")}<a href="viber://chat?number={PHONE}">Viber чат</a></li><li>{ic("pin")}<span>м. Львів</span></li></ul></div>
 </div><div class="wrap ft-b"><span>© <span id="yr">2026</span> Neonio</span></div></footer>
-<script src="/js/site.js" defer></script><script src="/js/lead.js" type="module"></script></body></html>'''
+<div class="fab"><a class="fb tg" href="https://t.me/neonio_ua" target="_blank" rel="noopener" aria-label="Написати в Telegram">{ic("tg")}</a><a class="fb vb" href="viber://chat?number={PHONE}" aria-label="Написати у Viber">{ic("vb")}</a><a class="fb ph" href="tel:{PHONE}" aria-label="Зателефонувати">{ic("phone")}</a></div>
+<script src="/js/site.js" defer></script><script src="/js/calc.js" defer></script><script src="/js/lead.js" type="module"></script></body></html>'''
 def reveal(x):return f'<div class="rv">{x}</div>'
 def sec(inner,cls=""):return f'<section class="sec {cls}"><div class="wrap">{inner}</div></section>'
 def h2(t,sub=""):return f'<h2 class="h2">{t}</h2>'+(f'<p class="sub">{sub}</p>' if sub else "")
@@ -47,12 +48,18 @@ def gallery(items,title=None):
 def services():
     c="".join(f'<a class="card sv {col} rv" href="/{p}"><img src="/img/icon/{i}" alt="" width="48" height="48"><h3>{t}</h3><p>{d}</p><span class="more">Детальніше →</span></a>' for p,i,t,d,col in SERV)
     return sec(h2("Наші послуги","Від ідеї та макета до готової вивіски.")+f'<div class="g3">{c}</div>')
+def calc():
+    return sec('''<div class="card calc rv" id="calc"><h2 class="h2">Скільки коштує неонова вивіска</h2><p class="sub">Вкажіть розмір, і ми покажемо орієнтовну вартість. Ціна розрахована за нашими виконаними замовленнями.</p>
+<div class="cg"><label>Ширина, см<input id="cw" type="number" inputmode="numeric" min="10" max="300" value="80"></label><label>Висота, см<input id="ch" type="number" inputmode="numeric" min="10" max="300" value="40"></label>
+<div class="cres" aria-live="polite"><span>Орієнтовна вартість</span><b id="cp">—</b><small id="cn"></small></div></div>
+<p class="mut cnote">Це орієнтир. Остаточна ціна залежить від складності контурів, товщини неону, підкладки, диммера та доставки. Точний розрахунок і макет ми робимо безкоштовно.</p>
+<a class="btn pk" href="#order" id="cgo">Замовити за цим розрахунком</a></div>''')
 def steps():
     c="".join(f'<div class="card st rv"><span class="num">{n}</span><img src="/img/icon/{i}" alt="" width="48" height="48"><h3>{t}</h3><p>{d}</p></div>' for n,(i,t,d) in enumerate(STEPS,1))
     return sec(h2("Як ми працюємо")+f'<div class="g3">{c}</div>')
 def form(title="Замовити прорахунок"):
     return sec(f'''<div class="form-card rv" id="order"><h2 class="h2 c">{title}</h2><p class="sub c">Залиште заявку, і ми розрахуємо вартість та підготуємо візуалізацію.</p>
-<form id="leadForm" class="fm"><label>Ім’я<input type="text" name="name" placeholder="Ваше ім’я" autocomplete="name"></label>
+<form id="leadForm" class="fm"><input type="hidden" name="calc" value=""><label>Ім’я<input type="text" name="name" placeholder="Ваше ім’я" autocomplete="name"></label>
 <label>Телефон<input type="tel" name="phone" placeholder="+380…" required autocomplete="tel"></label>
 <label>Email<input type="email" name="email" placeholder="email@example.com" autocomplete="email"></label>
 <label>Розмір, см<input type="text" name="size" placeholder="Наприклад: 120x40"></label>
@@ -81,13 +88,14 @@ home=f'''<section class="hero"><div class="wrap hero-in"><div class="hero-t"><sp
 <div class="hero-i"><img class="a" src="/img/photo/orgazm3.JPG" alt="Неонова вивіска у кафе"><img class="b" src="/img/photo/orgazm2.JPG" alt="Інтер’єр із неоновою вивіскою"></div></div></section>
 <section class="stats"><div class="wrap sg">{st}</div></section>
 {services()}
+{calc()}
 {sec(h2("Переваги LED-вивісок")+f'<div class="split"><div class="g2">{bn}</div><div class="duo rv"><img loading="lazy" src="/img/photo/orgazm-burger.jpg" alt="Неонова вивіска"><img loading="lazy" src="/img/photo/girl_body.jpg" alt="Неонова вивіска"></div></div>')}
 {steps()}
 <div id="works">{gallery(PORT,"Портфоліо")}</div>
 {form()}'''
 page("index","Neonio — LED-вивіски, неон, лайтбокси, об’ємні літери у Львові","Виготовляємо LED-неонові вивіски, контражурні вивіски, лайтбокси та об’ємні літери. Власне виробництво, гарантія 36 місяців, доставка по всьому світу.",home)
-page("services","Послуги — Neonio","Неонові вивіски, контражурні, лайтбокси, фрезерна та лазерна порізка, 3D-друк.",phero("Наші послуги","Повний цикл: дизайн, виготовлення, пакування та доставка.")+services()+steps()+form())
-page("neon_signs","Неонові вивіски — Neonio","LED-неон: насичені кольори, плавні переходи, безпечніше за скло.",phero("Неонові вивіски","LED-технологія, що іноді називається «штучним неоном», відкриває безмежні можливості для створення вражаючих вивісок. Насичені кольори, плавні переходи та відсутність скляних трубок роблять LED-неон безпечнішим і енергоефективнішим за традиційний.","<div class='cta'><a class='btn pk' href='#order'>Замовити прорахунок</a></div>")+gallery(PORT)+form())
+page("services","Послуги — Neonio","Неонові вивіски, контражурні, лайтбокси, фрезерна та лазерна порізка, 3D-друк.",phero("Наші послуги","Повний цикл: дизайн, виготовлення, пакування та доставка.")+services()+calc()+steps()+form())
+page("neon_signs","Неонові вивіски — Neonio","LED-неон: насичені кольори, плавні переходи, безпечніше за скло.",phero("Неонові вивіски","LED-технологія, що іноді називається «штучним неоном», відкриває безмежні можливості для створення вражаючих вивісок. Насичені кольори, плавні переходи та відсутність скляних трубок роблять LED-неон безпечнішим і енергоефективнішим за традиційний.","<div class='cta'><a class='btn pk' href='#order'>Замовити прорахунок</a></div>")+calc()+gallery(PORT)+form())
 sl1=[("africa.JPG","Контражурна вивіска"),("marhipan.JPG","Контражурна вивіска"),("cbdbox.JPG","Контражурна вивіска"),("shayrma.jpg","Контражурна вивіска"),("smoke-shop.jpg","Контражурна вивіска")]
 page("acrylic_sings","Контражурні вивіски — Neonio","Акрилові вивіски з контурним підсвічуванням для преміальних інтер’єрів і фасадів.",
  phero("Акрилові вивіски з контурним підсвічуванням","Стильні плоскі конструкції з LED-світлом по краю, що підкреслює форму логотипу або букв і миттєво привертає увагу. Надійні, енергоефективні та довговічні, ідеальні для преміальних інтер’єрів і фасадів.","<div class='cta'><a class='btn pk' href='#order'>Отримати прорахунок</a><a class='btn' href='#cases'>Дивитися кейси</a></div>")
