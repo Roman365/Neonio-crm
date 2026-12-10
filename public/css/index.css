@@ -1,0 +1,652 @@
+.body{
+  background-color: black;
+}
+
+.body1{
+   padding-top: 70px; /* Відступ під навбар, щоб контент не ховався */
+  background-color: #111;
+}
+
+
+.row{
+
+}
+.tytle{
+      padding: 50px;
+      text-align: center;
+      font-size: 2em;
+      font-family: monospace;
+      color: white;
+
+
+}
+
+
+.tytle2{
+      padding: 50px;
+      text-align: center;
+      font-size: 2.5em;
+      font-family: monospace;
+        color: white;
+
+}
+
+
+.tytle3{
+      padding-top: 50px;
+      text-align: center;
+      font-size: 25px;
+      font-family: monospace;
+      width: 80%;
+        margin: 0 auto;
+          color: white;
+
+}
+
+.logo{
+          width: 200px;
+          height: 200px;
+          margin: auto;
+
+          -webkit-filter: invert(1);
+           filter: invert(1);
+}
+
+.image1{
+
+      width: 500px;
+      height: 600px;
+      // background-color: gray;
+      border-radius: 20px;
+      margin: 0 auto;
+      padding: 20px;
+
+
+}
+.image2{
+
+}
+
+.image3{
+
+  padding-top: 20px;
+  margin: 0 auto;
+  width: 150px;
+  height: 200px;
+  // background-color: gray;
+  border-radius: 20px;
+  -webkit-filter: invert(1);
+   filter: invert(1);
+
+}
+
+.image4{
+   overflow: hidden;
+  margin: 0 auto;
+  width: 100px;
+  height: 100px;
+  background-color: gray;
+  border-radius: 50px;
+
+}
+
+.block{
+  height: 50px;
+}
+
+
+
+.icon1{
+
+  width: 80px;
+  height: 80px;
+  float: left;
+
+
+  -webkit-filter: invert(1);
+   filter: invert(1);
+
+}
+
+.iconf{
+
+  // width: 80px;
+  // height: 80px;
+float: left;
+
+
+  -webkit-filter: invert(1);
+   filter: invert(1);
+
+}
+
+
+.modal-content{
+  // background-color: black;
+}
+
+
+
+.text{
+    width: 75%;
+    margin: 50px;
+    padding: 20px;
+    font-size: 20px;
+      color: white;
+}
+
+
+.text2{
+
+      text-align: center;
+      font-size: 1.5em;
+      font-family: monospace;
+        color: white;
+
+}
+
+
+.text3{
+
+      text-align: center;
+      font-size: 1em;
+      font-family: monospace;
+        color: white;
+
+}
+
+.text4{
+
+      padding: 80px;
+      font-size: 1.5em;
+      font-family: monospace;
+        color: white;
+
+}
+
+.textf{
+  padding-left: 70px;
+    width: 75%;
+    font-size: 20px;
+
+
+}
+
+.textf1{
+    width: 75%;
+    font-size: 25px;
+
+}
+
+
+#center{
+  text-align: center;
+  font-size: 20px;
+}
+
+
+
+
+.footer{
+  padding-top: 50px;
+  background-color: #212529;
+  color: white;
+}
+
+// Body
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtlePulse {
+  0%   { box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+  100% { box-shadow: 0 12px 30px rgba(0,0,0,0.35); }
+}
+
+.led-block {
+  background-color: #111;
+  color: #fff;
+  padding: 80px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  overflow: hidden;
+}
+
+.led-block .led-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 50px;
+  animation: fadeInUp 0.8s ease both;
+}
+
+.led-block .led-description {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  text-align: center;
+  max-width: 800px;
+  margin: 50px auto 30px;
+  animation: fadeInUp 1s ease both;
+}
+
+.led-block .btn-learn {
+  background-color: transparent;
+  color: #fff;
+  border: 1px solid #666;
+  padding: 12px 28px;
+  border-radius: 30px;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  margin-top: 10px;
+  display: inline-block;
+  text-decoration: none;
+  animation: fadeInUp 1.2s ease both;
+}
+
+.led-block .btn-learn:hover {
+  background-color: #fff;
+  color: #000;
+  border-color: #fff;
+  transform: translateY(-1px);
+}
+
+.led-block .led-img,
+.led-block .led-video {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.6s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  animation: subtlePulse 4s ease-in-out infinite alternate;
+  margin-bottom: 20px;
+}
+
+.led-block .led-img:hover,
+.led-block .led-video:hover {
+  transform: scale(1.025) rotateX(1deg) rotateY(-1deg);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+@media (min-width: 768px) {
+  .led-block .img-col {
+    padding-right: 30px;
+  }
+}
+
+
+
+.stats-section {
+
+    color: #fff;
+  }
+
+  .stat-item {
+    transition: transform 0.3s ease, filter 0.3s ease;
+    filter: brightness(0.85);
+  }
+
+  .stat-item:hover {
+    transform: translateY(-8px);
+    filter: brightness(1.1);
+  }
+
+  .img-icon {
+    filter: invert(1) brightness(1.2);
+    transition: transform 0.3s ease;
+  }
+
+  .stat-item:hover .img-icon {
+    transform: scale(1.15);
+  }
+
+  .stat-text {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #fff;
+  }
+
+  @media (max-width: 576px) {
+    .stat-text {
+      font-size: 0.9rem;
+    }
+}
+
+// Profit
+
+
+.led-benefits {
+  background-color: #111;
+  color: #fff;
+  padding: 80px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+.led-benefits .benefits-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 60px;
+  color: #ff4ec7;
+  transition: all 0.6s ease;
+}
+
+.led-benefits .benefits-text {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 30px;
+  text-align: justify;
+  opacity: 0.95;
+}
+
+.led-benefits .benefits-text strong {
+  color: #ff4ec7;
+}
+
+.led-benefits .benefits-image {
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  box-shadow: 0 0 30px rgba(255, 78, 199, 0.4);
+  transition: transform 0.4s ease;
+}
+
+.led-benefits .benefits-image:hover {
+  transform: scale(1.03);
+}
+
+.led-benefits .benefits-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.led-benefits .col {
+  padding: 20px;
+}
+
+.hidden {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.7s ease;
+}
+
+.animate-in {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+@media (max-width: 768px) {
+  .led-benefits .benefits-title {
+    font-size: 2rem;
+  }
+
+  .led-benefits .benefits-text {
+    font-size: 1rem;
+  }
+}
+
+// Portfolio
+
+.portfolio-block {
+  color: #fff;
+  padding: 120px 20px 40px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  border-radius: 12px;
+}
+
+.portfolio-block .section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 50px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.portfolio-text {
+  max-width: 700px;
+  margin: 0 auto 50px auto;
+  font-weight: 300;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-align: center;
+}
+
+.portfolio-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.portfolio-gallery a {
+  display: block;
+  width: calc(33.333% - 20px);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: fadeIn 1s ease forwards;
+  opacity: 0;
+  transition: transform 0.3s ease;
+}
+
+/* Збільшення зображення при наведенні */
+.portfolio-gallery a:hover img {
+  transform: scale(1.2);
+  transition: transform 0.5s ease;
+}
+
+.portfolio-gallery img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  object-fit: cover;
+  aspect-ratio: 5 / 7;
+  transition: transform 0.3s ease;
+}
+
+@media (max-width: 768px) {
+  .portfolio-gallery a {
+    width: calc(50% - 20px);
+  }
+}
+
+@media (max-width: 480px) {
+  .portfolio-gallery a {
+    width: 100%;
+  }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: scale(0.95); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+
+// Servisec
+
+.services-block {
+  background-color: #111;
+  color: #fff;
+  padding: 80px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  text-align: center;
+}
+
+.services-block .services-title {
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 50px;
+  transition: all 0.6s ease;
+}
+
+.services-block .service-item {
+  margin-bottom: 50px;
+  padding: 20px;
+  border-radius: 16px;
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  position: relative;
+  transition: all 0.6s ease;
+}
+
+.services-block .service-icon {
+  display: inline-block;
+}
+
+.services-block .service-icon img {
+  width: 50px;
+  height: 50px;
+  margin-bottom: 15px;
+  filter: brightness(0) invert(1);
+  opacity: 0.85;
+  transition: all 0.3s ease;
+  z-index: 1;
+  position: relative;
+}
+
+/* 🔥 Неонове світіння при наведенні */
+.service-item:hover .neon {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #ff5af1) drop-shadow(0 0 15px #ff5af1);
+}
+
+.service-item:hover .contour {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #00cfff) drop-shadow(0 0 15px #00cfff);
+}
+
+.service-item:hover .lightbox {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #ffc800) drop-shadow(0 0 15px #ffc800);
+}
+
+.service-item:hover .milling {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #00ffae) drop-shadow(0 0 15px #00ffae);
+}
+
+.service-item:hover .laser {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #ff0040) drop-shadow(0 0 15px #ff0040);
+}
+
+.service-item:hover .printer {
+  filter: brightness(0) invert(1) drop-shadow(0 0 8px #b478ff) drop-shadow(0 0 15px #b478ff);
+}
+
+.services-block .service-text p {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.services-block .service-desc {
+  font-size: 0.95rem;
+  color: #aaa;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* Анімація появи при скролі */
+.hidden {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.6s ease;
+}
+
+.animate-in {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+// Work
+
+.how-we-work {
+  background-color: #111;
+  color: #fff;
+  padding: 80px 20px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+.how-we-work .section-title {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 60px;
+  color: #fff;
+}
+
+.how-we-work .step {
+  text-align: center;
+  padding: 20px;
+  transition: transform 0.4s ease;
+}
+
+.how-we-work .step:hover {
+  transform: translateY(-6px);
+}
+
+.how-we-work .step-icon {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.how-we-work .step-icon img {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  filter: brightness(1) invert(1) drop-shadow(0 0 5px #fff);
+  transition: transform 0.3s ease;
+}
+
+.how-we-work .step-icon img:hover {
+  transform: scale(1.1);
+}
+
+.how-we-work .step p {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: #fff;
+}
+
+.hidden {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.7s ease;
+}
+
+.animate-in {
+  opacity: 1 !important;
+  transform: translateY(0) !important;
+}
+
+@media (max-width: 768px) {
+  .how-we-work .section-title {
+    font-size: 2rem;
+  }
+
+  .how-we-work .step p {
+    font-size: 1rem;
+  }
+}

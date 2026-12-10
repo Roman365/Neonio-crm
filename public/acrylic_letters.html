@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Об'ємні літери — Neonio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/logo.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/application.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/form.css"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/css/navbar.css"><link rel="stylesheet" href="/css/contact.css"><link rel="stylesheet" href="/css/partners.css">
+</head>
+
+
+
+
+
+
+
+  <style>
+
+
+
+
+
+
+
+
+    body {
+      padding-top: var(--navbar-height, 80px);
+    }
+
+  .neon-navbar {
+    background-color: #111;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --navbar-height: 80px;
+  }
+
+  .brand-logo img {
+    filter: invert(100%);
+    transition: filter 0.3s ease, transform 0.3s ease;
+  }
+
+  .brand-logo:hover img {
+    filter: invert(100%) drop-shadow(0 0 6px #fff);
+    transform: scale(1.1);
+  }
+
+  .brand-text {
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-left: 14px;
+  }
+
+  .nav-icon {
+    font-size: 1.8rem;
+    color: #fff;
+    transition: color 0.3s ease, transform 0.3s ease;
+    margin-left: 15px;
+  }
+
+  .nav-icon.telegram:hover {
+    color: #00bfff;
+    transform: scale(1.2);
+  }
+
+  .nav-icon.viber:hover {
+    color: #e91e63;
+    transform: scale(1.2);
+  }
+
+  .nav-link,
+  .dropdown-toggle {
+    color: #fff !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+  }
+
+  .nav-link:hover,
+  .dropdown-toggle:hover {
+    color: #00bfff !important;
+  }
+
+  /* 🔹 ОНОВЛЕНИЙ блок для випадаючого меню */
+  .dropdown-menu.dropdown-menu-dark {
+    --bs-dropdown-bg: #141414;
+    --bs-dropdown-color: #e9ecef;
+    --bs-dropdown-link-color: #e9ecef;
+    --bs-dropdown-link-hover-color: #ffffff;
+    --bs-dropdown-link-hover-bg: rgba(255,255,255,.1);
+    --bs-dropdown-link-active-color: #ffffff;
+    --bs-dropdown-link-active-bg: #0d6efd;
+    --bs-dropdown-border-color: rgba(255,255,255,.15);
+    --bs-dropdown-divider-bg: rgba(255,255,255,.15);
+    color: var(--bs-dropdown-color);
+    background-color: var(--bs-dropdown-bg);
+    border: 1px solid var(--bs-dropdown-border-color);
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    backdrop-filter: none;
+    z-index: 1056;
+  }
+
+  .dropdown-menu-dark .dropdown-item {
+    color: #e9ecef;
+    transition: all 0.2s ease;
+  }
+
+  .dropdown-menu-dark .dropdown-item:hover,
+  .dropdown-menu-dark .dropdown-item:focus {
+    color: #fff;
+    background-color: rgba(0,191,255,0.2);
+  }
+
+  .dropdown-menu-dark .dropdown-item.active {
+    background-color: #00bfff;
+    color: #fff;
+  }
+
+  .footer-logo {
+    filter: brightness(0) invert(1);
+    max-width: 150px;
+    height: auto;
+  }
+
+  .brand-text {
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 300;
+    font-size: 2.5rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .footer-link {
+    text-decoration: none !important;
+    color: #fff;
+    transition: color 0.3s ease;
+  }
+
+  .footer-link:hover,
+  .hover-random-color:hover > a,
+  .hover-random-color:hover > span {
+    color: var(--random-hover-color);
+  }
+
+  .icon-white.img-icon {
+    filter: invert(1) brightness(2);
+    transition: transform 0.3s ease;
+  }
+
+  .icon-white.fa-icon {
+    color: #fff !important;
+    transition: transform 0.3s ease;
+  }
+
+  .icon-white:hover {
+    transform: scale(1.2);
+  }
+
+  ul.list-unstyled li {
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 767.98px) {
+    .brand-text {
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      margin-top: 10px;
+    }
+
+    .footer-logo {
+      max-width: 120px;
+    }
+  }
+</style>
+
+
+<body>
+  <nav class="navbar navbar-expand-lg neon-navbar fixed-top">
+    <div class="container">
+      <a href="/" class="navbar-brand d-flex align-items-center brand-logo ps-3">
+        <img src="/img/logo.png" width="48" height="48" class="me-1">
+        <span class="brand-text">NEONIO</span>
+      </a>
+
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item">
+            <span class="nav-link fw-bold">+38 096 407 57 35</span>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link px-2" href="https://t.me/neonio_ua" target="_blank" aria-label="Telegram">
+              <i class="fab fa-telegram nav-icon telegram"></i>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link px-2" href="viber://chat?number=+380964075735" aria-label="Viber">
+              <i class="fab fa-viber nav-icon viber"></i>
+            </a>
+          </li>
+
+          <li class="nav-item dropdown" id="services-dropdown">
+  <a class="nav-link dropdown-toggle" href="#" role="button"
+     data-bs-toggle="dropdown" aria-expanded="false">
+    Послуги
+  </a>
+  <ul class="dropdown-menu dropdown-menu-dark">
+    <li><a href="/services" class="dropdown-item">Виготовлення вивісок</a></li>
+    <li><a href="/neon_signs" class="dropdown-item">Неонові</a></li>
+    <li><a href="/acrylic_sings" class="dropdown-item">Контражурні</a></li>
+    <li><a href="/acrylic_letters" class="dropdown-item">Обʼємні літери</a></li>
+    <li><a href="/lightbox" class="dropdown-item">Лайтбокси</a></li>
+    <li><a href="/cnc" class="dropdown-item">Фрезерна-лазерна порізка</a></li>
+  </ul>
+</li>
+          <li class="nav-item"><a href="/about" class="nav-link">Про нас</a></li>
+          <li class="nav-item"><a href="/contact" class="nav-link">Контакти</a></li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+
+  <script defer>
+    (function () {
+      function initDropdowns(root = document) {
+        // Знаходимо всі тригери dropdown
+        const toggles = root.querySelectorAll('[data-bs-toggle="dropdown"]');
+
+        toggles.forEach((toggleEl) => {
+          // Уникаємо повторної ініціалізації
+          if (toggleEl.dataset.bsDropdownInit === '1') return;
+
+          // Створюємо інстанс Bootstrap.Dropdown
+          // eslint-disable-next-line no-undef
+          const instance = bootstrap.Dropdown.getOrCreateInstance(toggleEl, {
+            autoClose: true
+          });
+
+          // Позначаємо, що ініціалізовано
+          toggleEl.dataset.bsDropdownInit = '1';
+
+          // Опційно: якщо елемент знищать/замінять, інстанс сам відвʼяжеться GC-ом
+          // але можна вручну:
+          toggleEl.addEventListener('turbo:before-cache', () => {
+            instance.hide();
+          });
+        });
+      }
+
+      // Перший рендер
+      document.addEventListener('DOMContentLoaded', () => initDropdowns(document));
+
+      // Для Turbo-переходів
+      document.addEventListener('turbo:load', (e) => initDropdowns(e.target));
+      document.addEventListener('turbo:frame-load', (e) => initDropdowns(e.target));
+
+      // Для старих проєктів з Turbolinks
+      document.addEventListener('turbolinks:load', () => initDropdowns(document));
+    })();
+  </script>
+
+
+
+
+
+
+
+
+
+    
+
+
+
+<style>
+  :root{
+    --neonio-bg:#0b0b0b;
+    --neonio-panel:#151515;
+    --neonio-white:#fff;
+    --neonio-muted:rgba(255,255,255,.86);
+    --neonio-dim:rgba(255,255,255,.68);
+    --neonio-border:rgba(255,255,255,.14);
+    --neonio-glow:rgba(255,255,255,.08);
+    --neonio-pink:#ff3ea5; /* рожева акцентна */
+  }
+
+  body{ background:#0b0b0b; }
+  .neonio-hero{ background:var(--neonio-bg); position:relative; overflow:hidden; }
+
+  /* Заголовок по центру + мінімалістична рожева лінія */
+  .section-title{
+    color:var(--neonio-white);
+    font-size:clamp(28px,4vw,40px);
+    font-weight:700;
+    text-align:center;
+    margin:0 0 1.25rem;
+  }
+  .section-title + .section-accent{
+    width:84px; height:2px;
+    margin:0 auto 2rem;
+    background:var(--neonio-pink);
+    border-radius:999px;
+  }
+
+  .neonio-hero p{ color:var(--neonio-muted); margin-bottom:1rem; }
+  .text-neonio-dim{ color:var(--neonio-dim)!important; }
+
+  .neonio-list{ list-style:none; padding:0; margin:0 0 1rem; color:var(--neonio-muted); }
+  .neonio-list li{ position:relative; padding-left:1.1rem; margin:.55rem 0; }
+  .neonio-list li::before{
+    content:""; position:absolute; left:0; top:.6rem; width:6px; height:6px; border-radius:50%;
+    background:var(--neonio-white); box-shadow:0 0 10px var(--neonio-glow);
+  }
+
+  .neonio-slider-section{ position:relative; }
+  .neonio-slider{
+    display:flex; gap:1rem; overflow-x:auto; scroll-snap-type:x mandatory; scroll-behavior:smooth;
+    padding:.25rem .25rem .75rem;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 24px,#000 calc(100% - 24px),transparent 100%);
+  }
+  .neonio-slider::-webkit-scrollbar{ height:6px; }
+  .neonio-slider::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.2); border-radius:4px; }
+
+  .neonio-slide{
+    flex:0 0 auto; width:clamp(260px,40vw,520px); height:clamp(180px,28vw,360px);
+    border-radius:18px; overflow:hidden; scroll-snap-align:center;
+    border:1px solid var(--neonio-border); background:var(--neonio-panel);
+    box-shadow:0 10px 30px rgba(0,0,0,.35); transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .neonio-slide img{ width:100%; height:100%; object-fit:cover; transition:transform .35s ease; }
+  .neonio-slide:hover img{ transform:scale(1.04); }
+
+  .neonio-slider-btn{
+    position:absolute; top:50%; transform:translateY(-50%);
+    width:42px; height:42px; border-radius:50%;
+    display:grid; place-items:center; cursor:pointer; z-index:5;
+    color:#fff; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22);
+    backdrop-filter:blur(6px); transition:.2s ease;
+  }
+  .neonio-slider-btn:hover{ background:rgba(255,255,255,.16); }
+  .neonio-slider-btn.left{ left:6px; }
+  .neonio-slider-btn.right{ right:6px; }
+
+
+  @media (max-width:992px){
+    .neonio-slider-btn{ display:none; }
+    .neonio-slide{ width:76vw; }
+  }
+</style>
+
+<section class="neonio-hero py-4 py-md-5">
+  <div class="container">
+    <div class="
+    ">
+    
+    <div class="section-title">Об’ємні літери</div>
+    <div class="section-accent"></div>
+
+    <div class="row align-items-center g-4 g-lg-5">
+      
+      <div class="col-lg-6">
+        <p><strong>Об’ємні (3D) літери</strong> — ефективний спосіб виділити бренд.
+        Виготовляємо світлові та несвітлові рішення з акрилу, ПВХ, металу — індивідуально під ваш стиль.</p>
+
+        <ul class="neonio-list mb-4">
+          <li>Преміальний 3D-вигляд</li>
+          <li>Яскраве LED-підсвічування</li>
+          <li>Стійкість до погодних умов</li>
+          <li>Енергоефективність і довговічність</li>
+        </ul>
+
+        <h2 class="h4 text-white mb-2">Що ми робимо</h2>
+        <ol class="text-neonio-dim mb-3">
+          <li>Дизайн і візуалізація</li>
+          <li>Підбір матеріалів</li>
+          <li>Виробництво</li>
+        </ol>
+
+        <p class="small text-neonio-dim mb-0">
+          Матеріали: литий акрил 3–5 мм, LED-модулі/стрічки, ПВХ/алюміній (підкладка за потреби). Монтаж: дистанційні втулки або прихований.
+        </p>
+      </div>
+
+      
+      <div class="col-lg-6 neonio-slider-section">
+        <button class="neonio-slider-btn left" aria-label="Назад">‹</button>
+        <div class="neonio-slider" id="acrylic-slider">
+          <div class="neonio-slide"><img src="/img/photo/ecocw.jpg" loading="lazy" alt="Project 1"></div>
+          <div class="neonio-slide"><img src="/img/photo/ecor.jpg" loading="lazy" alt="Project 2"></div>
+          <div class="neonio-slide"><img src="/img/photo/ecop.jpg" loading="lazy" alt="Project 3"></div>
+          <div class="neonio-slide"><img src="/img/photo/ecob.jpg" loading="lazy" alt="Project 4"></div>
+          <div class="neonio-slide"><img src="/img/photo/ecogg.jpg" loading="lazy" alt="Project 5"></div>
+        </div>
+        <button class="neonio-slider-btn right" aria-label="Вперед">›</button>
+      </div>
+    </div>
+
+    
+    
+    <div class="mt-5 title-wrap">
+      <div class="section-title">Наші проєкти</div>
+      <div class="section-accents">
+        <span class="bar pink"></span>
+        <span class="bar blue"></span>
+      </div>
+    </div>
+
+    <div class="portfolio-wrap">
+      <div class="portfolio-gallery">
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/neoniolet.jpg">
+          <img src="/img/photo/neoniolet.jpg" loading="lazy" alt="Didyhan Box">
+        </a>
+
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/tashent.jpg">
+          <img src="/img/photo/tashent.jpg" loading="lazy" alt="Chill Box">
+        </a>
+
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/tanhent.jpg">
+          <img src="/img/photo/tanhent.jpg" loading="lazy" alt="CBD Box">
+        </a>
+
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/pizzagogo.jpg">
+          <img src="/img/photo/pizzagogo.jpg" loading="lazy" alt="Pizza GoGo">
+        </a>
+
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/shayrma.jpg">
+          <img src="/img/photo/shayrma.jpg" loading="lazy" alt="Shawarma">
+        </a>
+
+        <a class="portfolio-item glightbox" data-gallery="lightbox" href="/img/photo/smoke-shop.jpg">
+          <img src="/img/photo/smoke-shop.jpg" loading="lazy" alt="Smoke Shop">
+        </a>
+      </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+  </div>
+</section>
+
+<script>
+(() => {
+  /* -------- lifecycle helpers (Turbo / Turbolinks / plain) -------- */
+  const RUN_EVENTS = ["DOMContentLoaded", "turbo:load", "turbo:frame-load", "turbolinks:load"];
+  const on = (evt, fn) => document.addEventListener(evt, fn);
+
+  /* ================== SLIDER (right rail) ================== */
+  function initSlider() {
+    const slider = document.getElementById("acrylic-slider");
+    const leftBtn = document.querySelector(".neonio-slider-btn.left");
+    const rightBtn = document.querySelector(".neonio-slider-btn.right");
+    if (!slider || slider.dataset.neonInit === "1") return; // вже ініціалізовано
+
+    const step = () =>
+      (slider.querySelector(".neonio-slide")?.clientWidth || 360) + 16;
+
+    const scrollByDir = (dir) =>
+      slider.scrollBy({ left: dir * Math.max(step(), 320), behavior: "smooth" });
+
+    // click arrows
+    leftBtn?.addEventListener("click", slider.__leftH = () => scrollByDir(-1));
+    rightBtn?.addEventListener("click", slider.__rightH = () => scrollByDir(1));
+
+    // drag / swipe
+    let down = false, startX = 0, start = 0, pid = 0;
+    slider.addEventListener("pointerdown", slider.__pd = (e) => {
+      down = true; startX = e.clientX; start = slider.scrollLeft;
+      pid = e.pointerId; slider.setPointerCapture(pid);
+    });
+    slider.addEventListener("pointermove", slider.__pm = (e) => {
+      if (down) slider.scrollLeft = start - (e.clientX - startX);
+    });
+    slider.addEventListener("pointerup", slider.__pu = () => { down = false; pid && slider.releasePointerCapture(pid); });
+    slider.addEventListener("pointerleave", slider.__pl = () => { down = false; });
+    slider.addEventListener("pointercancel", slider.__pc = () => { down = false; });
+
+    // keyboard
+    slider.setAttribute("tabindex", "0");
+    slider.addEventListener("keydown", slider.__kd = (e) => {
+      if (e.key === "ArrowLeft") scrollByDir(-1);
+      if (e.key === "ArrowRight") scrollByDir(1);
+    });
+
+    slider.dataset.neonInit = "1";
+  }
+
+  /* ================== PORTFOLIO (GLightbox) ================== */
+  function initLightbox() {
+    // Якщо GLightbox ще не підвантажився — спробуємо пізніше
+    if (!(window.GLightbox instanceof Function)) {
+      // одноразова відкладена спроба після load
+      window.addEventListener("load", () => { if (window.GLightbox) initLightbox(); }, { once: true });
+      return;
+    }
+
+    // знищимо попередній інстанс, щоб не дублювати
+    if (window.__neonGLB && typeof window.__neonGLB.destroy === "function") {
+      try { window.__neonGLB.destroy(); } catch(_) {}
+    }
+
+    window.__neonGLB = GLightbox({
+      selector: ".glightbox",
+      touchNavigation: true,
+      loop: true,
+      closeButton: true,
+      openEffect: "fade",
+      closeEffect: "fade",
+      plyr: { css: null, js: null },
+    });
+  }
+
+  /* ================== RUN BOTH ================== */
+  const runAll = () => {
+    initSlider();
+    initLightbox();
+  };
+
+  RUN_EVENTS.forEach(evt => on(evt, runAll));
+  // на випадок, якщо скрипт вставлений після DOM
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    runAll();
+  }
+})();
+</script>
+
+
+<style>
+  .glightbox-container { z-index: 2000 !important; }
+  .gclose { z-index: 2001 !important; }
+</style>
+
+
+
+
+    <div class="footer bg-dark text-light py-4">
+      <div class="container">
+        <div class="row gy-4">
+
+          
+          <div class="col-12 col-md-4 d-flex flex-column align-items-center text-center text-md-start">
+            <a href="/" class="d-flex flex-column align-items-center text-decoration-none">
+              <img src="/img/logo.png" width="150" height="150" class="footer-logo mb-2">
+              <span class="brand-text">NEONIO</span>
+            </a>
+          </div>
+
+          
+          <div class="col-12 col-md-4">
+            <h5 class="text-uppercase mb-3">Наші послуги</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/neon-rainbow.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/neon_signs" class="footer-link">Неонові вивіски</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/acrylic_sings" class="footer-link">Контражурні вивіски</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox1.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/lightbox" class="footer-link">Лайтбокси</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox1.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/acrylic_letters" class="footer-link">Об'ємні літери</a>
+              </li>
+              <li class="d-flex align-items-center hover-random-color">
+                <img src="/img/icon/laser.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/cnc" class="footer-link">Фрезерна-лазерна порізка</a>
+              </li>
+            </ul>
+          </div>
+
+          
+          <div class="col-12 col-md-4">
+            <h5 class="text-uppercase mb-3">Контакти</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <i class="fa-solid fa-phone me-2 icon-white fa-icon"></i>
+                <span>0 96 407 57 35</span>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <a href="https://instagram.com/neonio.ua" target="_blank" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-instagram me-2 icon-white fa-icon"></i>
+                  <span>@neonio.ua</span>
+                </a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <a href="https://t.me/neonio_ua" target="_blank" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-telegram me-2 icon-white fa-icon"></i>
+                  <span>@neonio_ua</span>
+                </a>
+              </li>
+              <li class="d-flex align-items-center mt-2 hover-random-color">
+                <a href="viber://chat?number=+380964075735" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-viber me-2 icon-white fa-icon"></i>
+                  <span>Viber чат</span>
+                </a>
+              </li>
+              <li class="d-flex align-items-center mt-3">
+                <i class="fa-solid fa-location-dot me-2 icon-white fa-icon"></i>
+                <span>м. Львів</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+    <script>
+      function getRandomColor() {
+        const letters = "0123456789ABCDEF";
+        let color = "#";
+        for (let i = 0; i < 6; i++) {
+          color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+      }
+
+      document.querySelectorAll(".hover-random-color").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          const randomColor = getRandomColor();
+          el.style.setProperty("--random-hover-color", randomColor);
+        });
+        el.addEventListener("mouseleave", () => {
+          el.style.removeProperty("--random-hover-color");
+        });
+      });
+    </script>
+
+
+
+
+  </body>
+</html>
+
+</html>

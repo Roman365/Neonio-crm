@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Послуги — Neonio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/img/logo.png">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/application.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/form.css"><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="/css/navbar.css"><link rel="stylesheet" href="/css/contact.css"><link rel="stylesheet" href="/css/partners.css">
+</head>
+
+
+
+
+
+
+
+  <style>
+
+
+
+
+
+
+
+
+    body {
+      padding-top: var(--navbar-height, 80px);
+    }
+
+  .neon-navbar {
+    background-color: #111;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --navbar-height: 80px;
+  }
+
+  .brand-logo img {
+    filter: invert(100%);
+    transition: filter 0.3s ease, transform 0.3s ease;
+  }
+
+  .brand-logo:hover img {
+    filter: invert(100%) drop-shadow(0 0 6px #fff);
+    transform: scale(1.1);
+  }
+
+  .brand-text {
+    color: #fff;
+    font-size: 2.2rem;
+    font-weight: 300;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    margin-left: 14px;
+  }
+
+  .nav-icon {
+    font-size: 1.8rem;
+    color: #fff;
+    transition: color 0.3s ease, transform 0.3s ease;
+    margin-left: 15px;
+  }
+
+  .nav-icon.telegram:hover {
+    color: #00bfff;
+    transform: scale(1.2);
+  }
+
+  .nav-icon.viber:hover {
+    color: #e91e63;
+    transform: scale(1.2);
+  }
+
+  .nav-link,
+  .dropdown-toggle {
+    color: #fff !important;
+    font-weight: 500;
+    transition: color 0.3s ease;
+  }
+
+  .nav-link:hover,
+  .dropdown-toggle:hover {
+    color: #00bfff !important;
+  }
+
+  /* 🔹 ОНОВЛЕНИЙ блок для випадаючого меню */
+  .dropdown-menu.dropdown-menu-dark {
+    --bs-dropdown-bg: #141414;
+    --bs-dropdown-color: #e9ecef;
+    --bs-dropdown-link-color: #e9ecef;
+    --bs-dropdown-link-hover-color: #ffffff;
+    --bs-dropdown-link-hover-bg: rgba(255,255,255,.1);
+    --bs-dropdown-link-active-color: #ffffff;
+    --bs-dropdown-link-active-bg: #0d6efd;
+    --bs-dropdown-border-color: rgba(255,255,255,.15);
+    --bs-dropdown-divider-bg: rgba(255,255,255,.15);
+    color: var(--bs-dropdown-color);
+    background-color: var(--bs-dropdown-bg);
+    border: 1px solid var(--bs-dropdown-border-color);
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    backdrop-filter: none;
+    z-index: 1056;
+  }
+
+  .dropdown-menu-dark .dropdown-item {
+    color: #e9ecef;
+    transition: all 0.2s ease;
+  }
+
+  .dropdown-menu-dark .dropdown-item:hover,
+  .dropdown-menu-dark .dropdown-item:focus {
+    color: #fff;
+    background-color: rgba(0,191,255,0.2);
+  }
+
+  .dropdown-menu-dark .dropdown-item.active {
+    background-color: #00bfff;
+    color: #fff;
+  }
+
+  .footer-logo {
+    filter: brightness(0) invert(1);
+    max-width: 150px;
+    height: auto;
+  }
+
+  .brand-text {
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 300;
+    font-size: 2.5rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    display: block;
+  }
+
+  .footer-link {
+    text-decoration: none !important;
+    color: #fff;
+    transition: color 0.3s ease;
+  }
+
+  .footer-link:hover,
+  .hover-random-color:hover > a,
+  .hover-random-color:hover > span {
+    color: var(--random-hover-color);
+  }
+
+  .icon-white.img-icon {
+    filter: invert(1) brightness(2);
+    transition: transform 0.3s ease;
+  }
+
+  .icon-white.fa-icon {
+    color: #fff !important;
+    transition: transform 0.3s ease;
+  }
+
+  .icon-white:hover {
+    transform: scale(1.2);
+  }
+
+  ul.list-unstyled li {
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 767.98px) {
+    .brand-text {
+      font-size: 2rem;
+      letter-spacing: 0.2em;
+      margin-top: 10px;
+    }
+
+    .footer-logo {
+      max-width: 120px;
+    }
+  }
+</style>
+
+
+<body>
+  <nav class="navbar navbar-expand-lg neon-navbar fixed-top">
+    <div class="container">
+      <a href="/" class="navbar-brand d-flex align-items-center brand-logo ps-3">
+        <img src="/img/logo.png" width="48" height="48" class="me-1">
+        <span class="brand-text">NEONIO</span>
+      </a>
+
+      <button class="navbar-toggler text-white border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav align-items-center">
+          <li class="nav-item">
+            <span class="nav-link fw-bold">+38 096 407 57 35</span>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link px-2" href="https://t.me/neonio_ua" target="_blank" aria-label="Telegram">
+              <i class="fab fa-telegram nav-icon telegram"></i>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link px-2" href="viber://chat?number=+380964075735" aria-label="Viber">
+              <i class="fab fa-viber nav-icon viber"></i>
+            </a>
+          </li>
+
+          <li class="nav-item dropdown" id="services-dropdown">
+  <a class="nav-link dropdown-toggle" href="#" role="button"
+     data-bs-toggle="dropdown" aria-expanded="false">
+    Послуги
+  </a>
+  <ul class="dropdown-menu dropdown-menu-dark">
+    <li><a href="/services" class="dropdown-item">Виготовлення вивісок</a></li>
+    <li><a href="/neon_signs" class="dropdown-item">Неонові</a></li>
+    <li><a href="/acrylic_sings" class="dropdown-item">Контражурні</a></li>
+    <li><a href="/acrylic_letters" class="dropdown-item">Обʼємні літери</a></li>
+    <li><a href="/lightbox" class="dropdown-item">Лайтбокси</a></li>
+    <li><a href="/cnc" class="dropdown-item">Фрезерна-лазерна порізка</a></li>
+  </ul>
+</li>
+          <li class="nav-item"><a href="/about" class="nav-link">Про нас</a></li>
+          <li class="nav-item"><a href="/contact" class="nav-link">Контакти</a></li>
+
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+
+  <script defer>
+    (function () {
+      function initDropdowns(root = document) {
+        // Знаходимо всі тригери dropdown
+        const toggles = root.querySelectorAll('[data-bs-toggle="dropdown"]');
+
+        toggles.forEach((toggleEl) => {
+          // Уникаємо повторної ініціалізації
+          if (toggleEl.dataset.bsDropdownInit === '1') return;
+
+          // Створюємо інстанс Bootstrap.Dropdown
+          // eslint-disable-next-line no-undef
+          const instance = bootstrap.Dropdown.getOrCreateInstance(toggleEl, {
+            autoClose: true
+          });
+
+          // Позначаємо, що ініціалізовано
+          toggleEl.dataset.bsDropdownInit = '1';
+
+          // Опційно: якщо елемент знищать/замінять, інстанс сам відвʼяжеться GC-ом
+          // але можна вручну:
+          toggleEl.addEventListener('turbo:before-cache', () => {
+            instance.hide();
+          });
+        });
+      }
+
+      // Перший рендер
+      document.addEventListener('DOMContentLoaded', () => initDropdowns(document));
+
+      // Для Turbo-переходів
+      document.addEventListener('turbo:load', (e) => initDropdowns(e.target));
+      document.addEventListener('turbo:frame-load', (e) => initDropdowns(e.target));
+
+      // Для старих проєктів з Turbolinks
+      document.addEventListener('turbolinks:load', () => initDropdowns(document));
+    })();
+  </script>
+
+
+
+
+
+
+
+
+
+    
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/glightbox/dist/css/glightbox.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/glightbox/dist/js/glightbox.min.js"></script>
+
+
+
+<div class="container">
+
+<div class="body1">
+
+  <div class="mt-5">
+      
+<div class="services-block container">
+  <div class="services-title hidden">Наші послуги</div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <a href="/neon_signs" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/neon-rainbow.png" class="neon">
+        </div>
+        <div class="service-text">
+          <p>Неонові вивіски</p>
+          <div class="service-desc">Сяючі вивіски зі штучного неону — стильно, яскраво та безпечніше за скло.</div>
+        </div>
+      </a>
+
+      <a href="/acrylic_sings" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/lightbox.png" class="contour">
+        </div>
+        <div class="service-text">
+          <p>Контражурні вивіски</p>
+          <div class="service-desc">Світло позаду літер створює ефект "ореолу" — вражаючий акцент для бренду.</div>
+        </div>
+      </a>
+
+      <a href="/lightbox" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/lightbox1.png" class="lightbox">
+        </div>
+        <div class="service-text">
+          <p>Лайтбокси</p>
+          <div class="service-desc">Класика зовнішньої реклами — світлові короби з вашим логотипом чи повідомленням.</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-md-6">
+      <a href="/cnc" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/milling-machine.png" class="milling">
+        </div>
+        <div class="service-text">
+          <p>Фрезерна порізка</p>
+          <div class="service-desc">Точна механічна обробка пластику, композиту, фанери та інших матеріалів.</div>
+        </div>
+      </a>
+
+      <a href="/cnc" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/laser.png" class="laser">
+        </div>
+        <div class="service-text">
+          <p>Лазерна порізка</p>
+          <div class="service-desc">Ідеальні контури акрилу, пластику чи фанери з мінімальною втратою якості.</div>
+        </div>
+      </a>
+
+      <a href="/d_print" class="service-item hidden">
+        <div class="service-icon">
+          <img src="/img/icon/3d-printer.png" class="printer">
+        </div>
+        <div class="service-text">
+          <p>3D-друк</p>
+          <div class="service-desc">Прототипи, макети, обʼємні логотипи з пластику — точність у кожному шарі.</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("animate-in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.hidden').forEach(el => observer.observe(el));
+  });
+</script>
+
+  </div>
+  <div class="mt-5">
+    <style>
+  body {
+    background-color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+  }
+
+  .form-section {
+    max-width: 800px;
+    margin: 60px auto;
+    background: #121212;
+    padding: 40px 40px;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+    animation: slideUp 1s ease-out;
+  }
+
+  .form-section h2 {
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 2rem;
+    margin-bottom: 40px;
+    letter-spacing: 0.05em;
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+  }
+
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #bbb;
+    font-size: 0.9rem;
+  }
+
+  input[type="email"],
+  input[type="tel"],
+  input[type="text"],
+  textarea,
+  input[type="file"] {
+    width: 100%;
+    background-color: #1c1c1c;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: #eee;
+    font-size: 1rem;
+    font-weight: 400;
+    box-shadow: inset 0 0 5px #222;
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  input[type="email"]:focus,
+  input[type="tel"]:focus,
+  input[type="text"]:focus,
+  textarea:focus,
+  input[type="file"]:focus {
+    outline: none;
+    box-shadow: 0 0 8px #00bfff;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+
+  .form-check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .form-check-input {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #00bfff; /* блакитний колір для чекбокса */
+  }
+
+  .form-check-label {
+    font-weight: 400;
+    font-size: 0.9rem;
+    color: #bbb;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Для чекбоксів групи розміщення і опцій в стовпчик */
+  .checkbox-group {
+    grid-column: span 2;
+    display: flex;
+    gap: 24px;
+  }
+
+  .checkbox-group.vertical {
+    flex-direction: column;
+  }
+
+  button[type="submit"] {
+    grid-column: span 2;
+    padding: 14px 0;
+    background-color: #00bfff;
+    color: #000;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  button[type="submit"]:hover {
+    background-color: #33ccff;
+    transform: scale(1.05);
+    box-shadow: 0 0 15px #00bfff;
+  }
+
+  @media (max-width: 600px) {
+    form {
+      grid-template-columns: 1fr;
+    }
+
+    .checkbox-group {
+      flex-direction: column;
+      grid-column: span 1;
+    }
+
+    button[type="submit"] {
+      grid-column: span 1;
+    }
+  }
+
+  @keyframes slideUp {
+    0% {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+</style>
+
+<div class="form-section">
+  <h2>Замовити прорахунок</h2>
+  <form id="leadForm" enctype="multipart/form-data">
+    <div>
+      <label for="email">Email</label>
+      <input
+        type="email"
+        id="email"
+        name="email"
+        placeholder="email@example.com"
+        required
+      />
+    </div>
+
+    <div>
+      <label for="phone">Телефон</label>
+      <input
+        type="tel"
+        id="phone"
+        name="phone"
+        placeholder="+380..."
+        required
+      />
+    </div>
+
+    <div>
+      <label for="size">Розмір в см</label>
+      <input
+        type="text"
+        id="size"
+        name="size"
+        placeholder="Наприклад: 120x40"
+      />
+    </div>
+
+    <div>
+      <label for="description">Опис</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="4"
+        placeholder="Опишіть вашу ідею..."
+      ></textarea>
+    </div>
+
+    <div class="checkbox-group">
+      <label>Розміщення</label>
+      <div class="form-check">
+        <input
+          type="checkbox"
+          id="inside"
+          name="placement[]"
+          value="Внутрішня"
+          class="form-check-input"
+        />
+        <label for="inside" class="form-check-label">Внутрішня</label>
+      </div>
+      <div class="form-check">
+        <input
+          type="checkbox"
+          id="outside"
+          name="placement[]"
+          value="Зовнішня"
+          class="form-check-input"
+        />
+        <label for="outside" class="form-check-label">Зовнішня</label>
+      </div>
+    </div>
+
+    <div class="checkbox-group">
+      <label>Додаткові опції</label>
+      <div class="form-check">
+        <input
+          type="checkbox"
+          id="dim1"
+          name="options[]"
+          value="Диммер (пульт)"
+          class="form-check-input"
+        />
+        <label for="dim1" class="form-check-label">Диммер (пульт)</label>
+      </div>
+      <div class="form-check">
+        <input
+          type="checkbox"
+          id="dim2"
+          name="options[]"
+          value="Диммер (WiFi)"
+          class="form-check-input"
+        />
+        <label for="dim2" class="form-check-label">Диммер (WiFi)</label>
+      </div>
+    </div>
+
+    <div>
+      <label for="files">Завантажити файли</label>
+      <input
+        type="file"
+        id="files"
+        name="files[]"
+        multiple
+        class="form-control"
+        style="background-color:#1c1c1c; color:#fff; border:none; border-radius:8px; padding:8px 12px;"
+      />
+    </div>
+
+    <button type="submit">Відправити</button>
+  </form>
+</div>
+
+<script src="/js/lead.js" type="module"></script>
+
+  </div>
+
+  <div class="">
+    
+
+<div class="how-we-work container">
+  <div class="section-title hidden">Як ми працюємо</div>
+  <div class="row">
+    <div class="col-md-4 hidden">
+      <div class="step">
+        <div class="step-icon">
+          <img src="/img/icon/invoice.png" loading="lazy">
+        </div>
+        <p>Отримуємо заявку. Збираємо вихідні дані проєкту та робимо прорахунок вартості.</p>
+      </div>
+    </div>
+    <div class="col-md-4 hidden">
+      <div class="step">
+        <div class="step-icon">
+          <img src="/img/icon/chat.png" loading="lazy">
+        </div>
+        <p>Обговорюємо і затверджуємо візуалізацію. Якщо потрібно — дизайнер вносить коригування.</p>
+      </div>
+    </div>
+    <div class="col-md-4 hidden">
+      <div class="step">
+        <div class="step-icon">
+          <img src="/img/icon/team.png" loading="lazy">
+        </div>
+        <p>Погодження макету. Виготовлення, пакування та відправка вивіски службами доставки.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("animate-in");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.hidden').forEach(el => observer.observe(el));
+  });
+</script>
+
+  </div>
+
+</div>
+</div>
+
+
+
+
+    <div class="footer bg-dark text-light py-4">
+      <div class="container">
+        <div class="row gy-4">
+
+          
+          <div class="col-12 col-md-4 d-flex flex-column align-items-center text-center text-md-start">
+            <a href="/" class="d-flex flex-column align-items-center text-decoration-none">
+              <img src="/img/logo.png" width="150" height="150" class="footer-logo mb-2">
+              <span class="brand-text">NEONIO</span>
+            </a>
+          </div>
+
+          
+          <div class="col-12 col-md-4">
+            <h5 class="text-uppercase mb-3">Наші послуги</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/neon-rainbow.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/neon_signs" class="footer-link">Неонові вивіски</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/acrylic_sings" class="footer-link">Контражурні вивіски</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox1.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/lightbox" class="footer-link">Лайтбокси</a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <img src="/img/icon/lightbox1.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/acrylic_letters" class="footer-link">Об'ємні літери</a>
+              </li>
+              <li class="d-flex align-items-center hover-random-color">
+                <img src="/img/icon/laser.png" width="30" height="30" class="me-2 icon-white img-icon">
+                <a href="/cnc" class="footer-link">Фрезерна-лазерна порізка</a>
+              </li>
+            </ul>
+          </div>
+
+          
+          <div class="col-12 col-md-4">
+            <h5 class="text-uppercase mb-3">Контакти</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <i class="fa-solid fa-phone me-2 icon-white fa-icon"></i>
+                <span>0 96 407 57 35</span>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <a href="https://instagram.com/neonio.ua" target="_blank" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-instagram me-2 icon-white fa-icon"></i>
+                  <span>@neonio.ua</span>
+                </a>
+              </li>
+              <li class="mb-2 d-flex align-items-center hover-random-color">
+                <a href="https://t.me/neonio_ua" target="_blank" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-telegram me-2 icon-white fa-icon"></i>
+                  <span>@neonio_ua</span>
+                </a>
+              </li>
+              <li class="d-flex align-items-center mt-2 hover-random-color">
+                <a href="viber://chat?number=+380964075735" class="d-flex align-items-center footer-link">
+                  <i class="fa-brands fa-viber me-2 icon-white fa-icon"></i>
+                  <span>Viber чат</span>
+                </a>
+              </li>
+              <li class="d-flex align-items-center mt-3">
+                <i class="fa-solid fa-location-dot me-2 icon-white fa-icon"></i>
+                <span>м. Львів</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+    <script>
+      function getRandomColor() {
+        const letters = "0123456789ABCDEF";
+        let color = "#";
+        for (let i = 0; i < 6; i++) {
+          color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+      }
+
+      document.querySelectorAll(".hover-random-color").forEach((el) => {
+        el.addEventListener("mouseenter", () => {
+          const randomColor = getRandomColor();
+          el.style.setProperty("--random-hover-color", randomColor);
+        });
+        el.addEventListener("mouseleave", () => {
+          el.style.removeProperty("--random-hover-color");
+        });
+      });
+    </script>
+
+
+
+
+  </body>
+</html>
+
+</html>

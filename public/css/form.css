@@ -1,0 +1,49 @@
+
+.text-form{
+
+    padding: 10px ;
+    text-align: center;
+    text-decoration-color: green;
+
+
+}
+
+
+.form{
+
+    padding: 10px ;
+    margin: 100px;
+background-color: gray;
+border-radius: 20px;
+
+}
+
+
+
+
+.form1{
+
+// text-align: center;
+
+
+}
+
+.form2{
+
+// text-align: center;
+
+
+}
+
+
+
+#input{
+  margin: 10px;
+}
+
+#button{
+  // display: block;
+  margin: 10px;
+  margin-left: 120px;
+
+}
