@@ -923,7 +923,7 @@ document.addEventListener("drop",e=>{if(!dragId)return;const r=e.target.closest(
  m.cat=cat;matIxFix(m);save();$("#list").innerHTML=stockTable();labelize()});
 /* ===== Етикетки, QR та експорт складу ===== */
 const LBD={w:100,h:100,m:4,dpi:300},lbS=()=>Object.assign({},LBD,S.lbl||{}),LBP=[[100,100],[100,150],[75,50],[58,40],[50,30],[40,30]];
-const ARTURL="https://neonio.com.ua/crm.html",qrId=m=>ARTURL+"#m-"+m.id,lbFont='"Inter","Segoe UI",Arial,sans-serif';
+const ARTURL="https://neonio.com.ua/crm",qrId=m=>ARTURL+"#m-"+m.id,lbFont='"Inter","Segoe UI",Arial,sans-serif';
 const lbSet=(k,v)=>{const o=lbS();o[k]=Math.max(k==="dpi"?150:k==="m"?0:10,num(v)||LBD[k]);if(k==="m")o.m=Math.min(o.m,20);S.lbl=o;save();return o};
 function lbWrap(g,text,maxW){const words=String(text).split(/\s+/).filter(Boolean),L=[];let cur="";const push=()=>{if(cur){L.push(cur);cur=""}};
  for(const w of words){const t=cur?cur+" "+w:w;if(g.measureText(t).width<=maxW){cur=t;continue}push();if(g.measureText(w).width<=maxW){cur=w;continue}let p="";for(const ch of w){if(g.measureText(p+ch).width>maxW){L.push(p);p=ch}else p+=ch}cur=p}push();return L}
@@ -1466,7 +1466,7 @@ function authScreen(){
  return`<div class="card" style="max-width:380px;margin:6vh auto 0"><h1 style="margin-bottom:6px">${first?"Перший запуск":"Вхід"}</h1><p class="mut">${first?"Створіть обліковий запис власника. Він матиме повний доступ і зможе додавати інших користувачів.":"Введіть логін і пароль."}</p>
  <form id="auth" data-f="${first?"setup":"login"}" class="fg" style="grid-template-columns:1fr">${first?'<label>Ім’я<input id="a-n" autocomplete="name" required></label>':""}<label>Логін<input id="a-l" autocomplete="username" autocapitalize="none" required></label>${pwF("a-p","Пароль"+(first?", мінімум 6 символів":""),first?"new-password":"current-password")}${first?pwF("a-p2","Повторіть пароль","new-password","a-p"):""}<div class="bad" id="aerr" role="alert" style="min-height:20px"></div><button class="btn" type="submit">${first?"Створити й увійти":"Увійти"}</button></form></div>`;
 }
-const ART_URL="https://neonio.com.ua/crm.html";
+const ART_URL="https://neonio.com.ua/crm";
 const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||"");
 const inviteUrl=(em,nm)=>"https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(okMail(em)?em:"")+"&su="+encodeURIComponent("Запрошення в CRM Neonio")+"&body="+encodeURIComponent((nm?"Привіт, "+nm+"!\n\n":"Привіт!\n\n")+"Запрошую тебе в CRM майстерні Neonio.\n\n1. Відкрий посилання: "+ART_URL+"\n2. Увійди в claude.ai із цією поштою"+(okMail(em)?" ("+em+")":"")+".\n3. Логін і пароль для самої CRM я передам окремо.\n");
 function usersPage(){
