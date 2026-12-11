@@ -1244,11 +1244,15 @@ function tmStats(){const by={};S.orders.forEach(o=>{if(!o.tl||tmRun(o))return;co
 function reqBanner(){const L=(S.req||[]).filter(x=>!x.st);if(!L.length)return"";const W=role==="worker";return`<div class="card" style="margin-bottom:12px;border-color:var(--wa)"><b>Запити майстрів: ${L.length}</b>${L.map(x=>{const o=S.orders.find(y=>y.id===x.oid);return`<div class="wci"><div class="wch"><b>${esc(x.by||"")}</b><span>${wcFmt(x)}</span>${W?"":`<button class="chip" data-a="reqdone" data-id="${x.id}">Виконано</button>`}</div>${esc(x.nm)} — <b>${x.q} ${esc(x.u||"")}</b>${o?" · для «"+esc(o.name)+"»":""}${x.cm?" · "+esc(x.cm):""}</div>`}).join("")}</div>`}
 const ordUrl=o=>ARTURL+"#o-"+o.id;
 function ordLabel(o,dpi){const W_=100,H_=60,px=dpi/25.4,W=Math.round(W_*px),H=Math.round(H_*px),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#000";g.textBaseline="top";
- const mg=Math.round(4*px),box=H-2*mg;lbQR(g,ordUrl(o),mg,mg,box);const tx=mg*2+box,tw=W-tx-mg;
- const f=lbFit(g,o.name||"Замовлення",tw,Math.round(H*.42),Math.round(H*.2),Math.round(3*px),"800",1.12);g.font="800 "+f.px+"px "+lbFont;f.L.forEach((l,i)=>g.fillText(l,tx,mg+Math.round(i*f.px*1.12)));
- let y=mg+Math.round(f.L.length*f.px*1.12+2*px);const lp=Math.round(4.2*px);g.font="600 "+lp+"px "+lbFont;
- [o.dl?"Дедлайн: "+fd(o.dl):"",o.size?"Розмір: "+o.size:"",o.len?"Неон: "+o.len+" см":""].filter(Boolean).forEach(t=>{lbCapt(g,t,tx+tw/2,y,tw,lp);g.textAlign="left";y+=Math.round(lp*1.5)});
- g.font="500 "+Math.round(2.6*px)+"px "+lbFont;g.fillStyle="#555";g.fillText("Скануйте QR",tx,H-mg-Math.round(2.6*px));return c}
+ const mg=Math.round(3.5*px),box=Math.round(34*px);lbQR(g,ordUrl(o),mg,mg,box);const tx=mg*2+box,tw=W-tx-mg;
+ const f=lbFit(g,o.name||"Замовлення",tw,Math.round(box*.5),Math.round(8*px),Math.round(3*px),"800",1.12);g.font="800 "+f.px+"px "+lbFont;f.L.forEach((l,i)=>g.fillText(l,tx,mg+Math.round(i*f.px*1.12)));
+ let y=mg+Math.round(f.L.length*f.px*1.12+1.5*px);const lp=Math.round(4*px);g.font="600 "+lp+"px "+lbFont;
+ [o.dl?"Дедлайн: "+fd(o.dl):"",o.size?"Розмір: "+o.size:"",o.len?"Неон: "+o.len+" см":""].filter(Boolean).forEach(t=>{lbCapt(g,t,tx+tw/2,y,tw,lp);g.textAlign="left";y+=Math.round(lp*1.4)});
+ const L=okCols(o).map(cc=>{const m=S.mats.find(x=>x.id===cc.mid);return(m?(TKN[m.tk]||m.tk||m.name)+" · "+m.vt+"В · "+(m.art||""):"?")+(num(cc.cm)>0?" — "+num(cc.cm)+" см":"")});
+ if(!L.length&&o.color)L.push(o.color);
+ const y0=mg+box+Math.round(2.5*px),ah=H-mg-y0,n=Math.min(L.length,5),fp=Math.min(Math.round(4.6*px),Math.floor(ah/Math.max(n,1)/1.25));
+ g.strokeStyle="#000";g.lineWidth=Math.max(1,Math.round(.3*px));g.beginPath();g.moveTo(mg,y0-Math.round(1.2*px));g.lineTo(W-mg,y0-Math.round(1.2*px));g.stroke();
+ g.fillStyle="#000";g.font="700 "+fp+"px "+lbFont;L.slice(0,5).forEach((t,i)=>{lbCapt(g,"LED: "+t,mg+(W-2*mg)/2,y0+Math.round(i*fp*1.25),W-2*mg,fp);g.textAlign="left"});return c}
 function ordLabelSheet(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const c=ordLabel(o,300);openOv(`<div class="sheet" role="dialog" aria-label="Етикетка"><h1>Етикетка: ${esc(o.name)}</h1><img src="${c.toDataURL("image/png")}" alt="Етикетка" style="width:100%;border:1px solid var(--ln);border-radius:8px;background:#fff"><p class="mut" style="margin:8px 0">100×60 мм. QR відкриває картку цього замовлення в CRM.</p><div class="bad" id="ol-m" role="status" style="min-height:20px"></div><div class="acts"><button class="btn g" data-a="scback" data-id="${id}">Назад</button><button class="btn" data-a="olpdf" data-id="${id}">Зберегти PDF для друку</button></div></div>`)}
 function shopView(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
  const nl=t=>esc(t).replace(/\n/g,"<br>"),row=(l,v,w)=>v?`<div class="svr${w?" w":""}"><span>${l}</span><div>${v}</div></div>`:"",
