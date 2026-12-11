@@ -1460,13 +1460,13 @@ const RO=["owner","manager","worker"],rolesOf=u=>{const a=(u&&Array.isArray(u.ro
 const eff=()=>me?(me.role==="owner"&&vas?vas:me.role):"";
 const applyRole=()=>{role=eff()==="worker"?"worker":"owner"};
 const MGR_BLOCK=["imgpull","data","restore","clearall","demo","del"];
-function setMe(u){me=u;vas="";applyRole();try{if(u)sessionStorage.setItem("neon-sid",u.id);else sessionStorage.removeItem("neon-sid")}catch(e){}}
+function setMe(u){me=u;vas="";applyRole();try{if(u){const k=window.__keep!==false;(k?localStorage:sessionStorage).setItem("neon-sid",u.id);(k?sessionStorage:localStorage).removeItem("neon-sid")}else{sessionStorage.removeItem("neon-sid");localStorage.removeItem("neon-sid")}}catch(e){}}
 function cyrb(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16)}
 async function hashPw(pw,salt){try{if(window.crypto&&crypto.subtle){const enc=new TextEncoder(),k=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]),b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}return"x"+cyrb(salt+pw)}
 function authScreen(){
  const first=!S.users.length;
  return`<div class="card" style="max-width:380px;margin:6vh auto 0"><h1 style="margin-bottom:6px">${first?"Перший запуск":"Вхід"}</h1><p class="mut">${first?"Створіть обліковий запис власника. Він матиме повний доступ і зможе додавати інших користувачів.":"Введіть логін і пароль."}</p>
- <form id="auth" data-f="${first?"setup":"login"}" class="fg" style="grid-template-columns:1fr">${first?'<label>Ім’я<input id="a-n" autocomplete="name" required></label>':""}<label>Логін<input id="a-l" autocomplete="username" autocapitalize="none" required></label>${pwF("a-p","Пароль"+(first?", мінімум 6 символів":""),first?"new-password":"current-password")}${first?pwF("a-p2","Повторіть пароль","new-password","a-p"):""}<div class="bad" id="aerr" role="alert" style="min-height:20px"></div><button class="btn" type="submit">${first?"Створити й увійти":"Увійти"}</button></form></div>`;
+ <form id="auth" data-f="${first?"setup":"login"}" class="fg" style="grid-template-columns:1fr">${first?'<label>Ім’я<input id="a-n" autocomplete="name" required></label>':""}<label>Логін<input id="a-l" autocomplete="username" autocapitalize="none" required></label>${pwF("a-p","Пароль"+(first?", мінімум 6 символів":""),first?"new-password":"current-password")}${first?pwF("a-p2","Повторіть пароль","new-password","a-p"):""}${first?"":'<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="a-keep" checked style="width:auto">Не виходити</label>'}<div class="bad" id="aerr" role="alert" style="min-height:20px"></div><button class="btn" type="submit">${first?"Створити й увійти":"Увійти"}</button></form></div>`;
 }
 const ART_URL="https://neonio.com.ua/crm";
 const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||"");
@@ -1510,11 +1510,11 @@ async function setPw(id){
 async function doAuth(f){
  const l=$("#a-l").value.trim().toLowerCase(),pw=$("#a-p").value,er=m=>{$("#aerr").textContent=m};
  if(f==="setup"){const n=$("#a-n").value.trim();if(!n||!l)return er("Вкажіть ім’я та логін.");if(pw.length<6)return er("Пароль має містити щонайменше 6 символів.");if(pw!==$("#a-p2").value)return er("Паролі не збігаються.");
-  const salt=uid()+uid(),u={id:uid(),name:n,login:l,role:"owner",salt,hash:await hashPw(pw,salt)};S.users.push(u);save();setMe(u);render();return}
+  const salt=uid()+uid(),u={id:uid(),name:n,login:l,role:"owner",salt,hash:await hashPw(pw,salt)};S.users.push(u);save();window.__keep=true;setMe(u);render();return}
  if(Date.now()<lockUntil)return er("Забагато спроб. Зачекайте "+Math.ceil((lockUntil-Date.now())/1000)+" с.");
  const u=S.users.find(x=>x.login===l),ok=u&&u.hash===await hashPw(pw,u.salt);
  if(!ok){fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}return er("Невірний логін або пароль.")}
- fails=0;setMe(u);view=VIEWS[u.role][0];render();
+ fails=0;window.__keep=!$("#a-keep")||$("#a-keep").checked;setMe(u);view=VIEWS[u.role][0];render();
 }
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.shiftKey||e.ctrlKey||e.metaKey||e.isComposing)return;const t=e.target;if(!t||!t.closest||!D||!D.o||!t.closest("#ov")||t.tagName==="TEXTAREA"||t.tagName==="BUTTON")return;if(t.tagName==="INPUT"&&["checkbox","radio","button","submit","file"].includes(t.type))return;if(t.tagName!=="INPUT"&&t.tagName!=="SELECT")return;const sh=t.closest(".sheet")||document;const L=[...sh.querySelectorAll("input,select,textarea")].filter(x=>!x.disabled&&x.type!=="hidden"&&!["checkbox","radio","file","button"].includes(x.type)&&x.offsetParent!==null&&x.tabIndex>=0&&!x.closest("[hidden]"));const k=L.indexOf(t);if(k<0)return;e.preventDefault();t.dispatchEvent(new Event("change",{bubbles:true}));const n=L[k+1];if(n){n.focus();if(n.select&&n.tagName==="INPUT"&&!["date","time","datetime-local","number"].includes(n.type))try{n.select()}catch(_){}}},true);
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.osec){e.target.open?osOpen.add(e.target.dataset.osec):osOpen.delete(e.target.dataset.osec)}else if(e.target.id==="lgd")lgopen=e.target.open;else if(e.target.id==="sto")stopen=e.target.open;else if(e.target.id==="wro")wropen=e.target.open},true);
@@ -2288,7 +2288,7 @@ function rebuild(){
  n.orders.sort(byIx);n.mats.sort(byIx);n.log.sort((a,b)=>(a.ts||0)-(b.ts||0));
  S=n;shadow.clear();CACHE.forEach((d,p)=>shadow.set(p,cj(d)));
  norm();save()}
-function afterReady(){setTimeout(()=>{try{imgSync()}catch(e){}},1500);try{const u=(S.users||[]).find(x=>x.id===sessionStorage.getItem("neon-sid"));setMe(u||null)}catch(e){}render()}
+function afterReady(){setTimeout(()=>{try{imgSync()}catch(e){}},1500);try{const u=(S.users||[]).find(x=>x.id===sessionStorage.getItem("neon-sid")||localStorage.getItem("neon-sid"));if(u)window.__keep=!!localStorage.getItem("neon-sid");setMe(u||null)}catch(e){}render()}
 function ready(){
  if(CANW===false){SYNC="noacc";render();return}
  if(!CACHE.has("cfg/main")){if(SYNC!=="empty"){SYNC="empty";render()}return}
