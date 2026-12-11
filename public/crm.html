@@ -420,8 +420,10 @@ function importDataset(){
 function norm(){S.fx=S.fx||{USD:0,EUR:0};S.users=S.users||[];S.orders.forEach(o=>{if(o.st==="ready"||o.st==="sent")o.st="pack"});if(S.matv===2)psuMigrate();if(S.matv===3)voltMigrate();if(S.matv===4)difMigrate();if(S.matv===5)stepMigrate();
  if(!S.matv||S.matv<2){S.mats=MAT0();S.log=[];S.matv=6;S.orders.forEach(o=>{o.mats=suggest(o);const w=!!o.wo||["done"].includes(o.st);o.wo=w;o.wl=w?o.mats.map(r=>({...r})):[]})}
  if(S.matv<7)neoMigrate();if(S.matv<8)renameStrips();if(S.matv<9)ledRename();if(S.matv<10)dedupNames();if(S.matv<11)optMig();S.miller=S.miller||"";S.req=S.req||[];S.closed=S.closed||{};S.adj=S.adj||[];S.paid=S.paid||{};S.wr=S.wr||{};S.mgr=S.mgr||[];S.mbase=S.mbase||"price";S.opts=S.opts||OPTS0();(S.opts||[]).forEach(c=>(c.items||[]).forEach(it=>{if(!it.mats)it.mats=it.mid?[{mid:it.mid,q:num(it.q)||1,per:it.per||"fix"}]:[]}));S.mats=S.mats||MAT0();S.mats.forEach(m=>{if(m.vt===undefined){const x=/(\d+(?:[.,]\d+)?)\s*[ВвVv](?![а-яіїєa-zA-Z])/.exec(m.name||"")||/(\d+(?:[.,]\d+)?)\s*[ВвVv](?![а-яіїєa-zA-Z])/.exec(m.cat||"");m.vt=x?+x[1].replace(",","."):12}if(!Array.isArray(m.vts))m.vts=num(m.vt)>0?[num(m.vt)]:[]});S.log=S.log||[];if(S.ds!=="neonio2")importDataset();syncCats();grpSync();S.workers=S.workers||["Саша","Новий"];S.wpm=S.wpm||8;S.rates=Object.assign({asm:S.rate||35,asmOut:40,film:5,kit:50,box:50},S.rates||{});S.orders.forEach(o=>{o.stg=Object.assign({asm:"",film:"",kit:"",box:""},o.stg||{});o.wl=o.wl||[];o.wo=!!o.wo;o.volt=o.volt||12;o.step=o.step||"1";if(!o.cols||(!o.cols.length&&o.color))o.cols=colsFromText(o.color||"",o.step,o.volt);if(!o.mats)o.mats=["done"].includes(o.st)?[]:suggest(o)})}
-function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.orders){S=d;norm();return}}}catch(e){}seed();norm()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedule()}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(d&&d.orders){S=d;norm();S.orders.forEach(o=>LASTST[o.id]=o.st);return}}}catch(e){}seed();norm();S.orders.forEach(o=>LASTST[o.id]=o.st)}
+const LASTST={},finD=o=>o.fin||o.dl||o.od||"";
+function stampFin(){S.orders.forEach(o=>{if(o.st==="done"){if(!o.fin&&LASTST[o.id]&&LASTST[o.id]!=="done")o.fin=today()}else if(o.fin)delete o.fin;LASTST[o.id]=o.st})}
+function save(){stampFin();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}schedule()}
 
 const LIMG={};let imgFail=0,cspInfo="";
 document.addEventListener("securitypolicyviolation",e=>{if(/img|connect/.test(e.violatedDirective||""))cspInfo=(e.violatedDirective||"")+" → "+(e.blockedURI||"")});
@@ -1275,13 +1277,13 @@ function myPay(){const w=myWk();if(!w)return"";const d=new Date(today()+"T00:00:
  <div class="mut" style="font-size:13px">${STG.filter(([k])=>r.n[k]).map(([k,l])=>esc(l)+": "+r.n[k]).join(" · ")||"Поки немає записаних робіт"}</div>
  ${bo||fi||ad?`<div style="margin-top:8px;font-size:14px">${bo?"Премії: <b>+"+money(bo)+"</b> ":""}${fi?"Штрафи: <b>−"+money(fi)+"</b> ":""}${ad?"Аванси: <b>−"+money(ad)+"</b> ":""}<br>До виплати: <b>${money(net)}</b></div>`:""}
  ${det.length?`<details style="margin-top:8px"><summary>З чого складається (${det.length})</summary><table style="margin-top:6px;width:100%"><tr class="hd"><th>Замовлення</th><th>Робота</th><th style="text-align:right">Сума</th></tr>${det.map(x=>`<tr><td>${esc(x.o.name||"")}<div class="mut" style="font-size:11px">${fd(x.o.dl||x.o.od)}</div></td><td>${esc((STG.find(z=>z[0]===x.k)||[0,x.k])[1])}</td><td style="text-align:right">${money(x.am)}</td></tr>`).join("")}</table></details>`:""}
- <p class="mut" style="font-size:12px;margin:8px 0 0">Розрахунок за ставками цеху, замовлення враховуються за місяцем дедлайну. Остаточна сума, як у відомості.</p></div>`}
+ <p class="mut" style="font-size:12px;margin:8px 0 0">Розрахунок за ставками цеху. Враховуються виконані замовлення за датою, коли їх позначили «Виконано». Остаточна сума, як у відомості.</p></div>`}
 function shopPage(){
  return`<div class="top"><h1>Цех</h1><span class="mut shophint">Без цін і оплат: лише те, що потрібно для виготовлення</span></div>${role==="worker"?(myWk()?`<div class="card wkinfo" style="margin-bottom:12px">Ви працюєте як <b>${esc(myWk())}</b>. Натисніть <b>+</b> у «Хто зробив» або «Хто запакував», щоб записати замовлення на себе.</div>`:`<div class="card" style="margin-bottom:12px"><b>Акаунт не прив’язано до імені майстра.</b> <span class="mut">Попросіть власника вибрати ваше ім’я у вкладці «Користувачі». Без цього позначати виконання не можна.${me&&me.role==="owner"?" У режимі перегляду власник бачить кнопки неактивними.":""}</span></div>`):""}${role==="worker"?myPay():""}<div class="stbar"><div class="tools"><input id="q" placeholder="Пошук: назва, колір, адреса" value="${esc(q)}" aria-label="Пошук"><div class="chs">${stChips()}</div></div></div><div id="list">${listHTML()}</div>`;
 }
-const payKeys=()=>[...new Set([today().slice(0,7),...S.orders.map(o=>(o.dl||o.od||"").slice(0,7)).filter(Boolean)])].sort().reverse();
+const payKeys=()=>[...new Set([today().slice(0,7),...S.orders.filter(o=>o.st==="done").map(o=>finD(o).slice(0,7)).filter(Boolean)])].sort().reverse();
 let smSet=false;
-const inPer=(o,k)=>{if(!k)return true;const d=o.dl||o.od||"",[ym,h]=k.split(":");if(d.slice(0,7)!==ym)return false;if(!h)return true;const dy=+d.slice(8,10);return h==="1"?dy<=15:dy>15};
+const inPer=(o,k)=>{if(o.st!=="done")return false;if(!k)return true;const d=finD(o),[ym,h]=k.split(":");if(d.slice(0,7)!==ym)return false;if(!h)return true;const dy=+d.slice(8,10);return h==="1"?dy<=15:dy>15};
 const perName=k=>{if(!k)return"Увесь час";const[ym,h]=k.split(":"),mn=MO[+ym.slice(5)-1]+" "+ym.slice(0,4);return h==="1"?"1–15 · "+mn:h==="2"?"16–кінець · "+mn:mn};
 function payCalc(m0){
  const keys=payKeys(),r2=x=>Math.round(x*100)/100;
@@ -1616,7 +1618,7 @@ addEventListener("resize",hh);
 let hashDone="";
 function goHash(){const h=location.hash||"",xo=/^#o-([a-z0-9]+)$/i.exec(h);if(xo&&hashDone!==h){hashDone=h;const o=S.orders.find(t=>t.id===xo[1]);if(o){view=(VIEWS[eff()]||VIEWS.worker).includes("shop")?"shop":view;q="";fs="all";shF.clear();setTimeout(()=>shopView(o.id),60)}return}const x=/^#m-([a-z0-9]+)$/i.exec(h);if(!x||hashDone===h)return;hashDone=h;const m=S.mats.find(t=>t.id===x[1]);if(!m)return;view="stock";sc="all";sg="all";sshort=false;slow=false;cexp=true;q=m.art||m.name}
 window.addEventListener("hashchange",()=>{hashDone="";if(me&&SYNC==="on")render()});
-function render(){
+function render(){S.orders.forEach(o=>{LASTST[o.id]=o.st});
  applyTK();
  if(!S.tkst&&me&&eff()==="owner"&&Array.isArray(S.mats)&&S.mats.length&&!["loading","empty","noacc","seeding"].includes(SYNC)){S.mats.forEach(m=>tkStrip(m));S.tkst=1;save()}
  if(["loading","empty","noacc","seeding","auth"].includes(SYNC)){$("#nav").innerHTML="";$("#rl").innerHTML="";$("#app").innerHTML=syncScreen();return}
