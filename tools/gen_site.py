@@ -18,12 +18,18 @@ SERV=[("neon_signs","neon-rainbow.png","Неонові вивіски","Сяюч
 NAV=[("neon_signs","Неонові вивіски"),("acrylic_sings","Контражурні вивіски"),("acrylic_letters","Об’ємні літери"),("lightbox","Лайтбокси"),("cnc","Фрезерна та лазерна порізка"),("d_print","3D-друк")]
 STEPS=[("invoice.png","Отримуємо заявку","Збираємо вихідні дані проєкту та робимо прорахунок вартості."),("chat.png","Обговорюємо і затверджуємо візуалізацію","Якщо потрібно — дизайнер вносить коригування."),("team.png","Погодження макету","Виготовлення, пакування та відправка вивіски службами доставки.")]
 def head(title,desc,path):
+    import json
+    url="https://neonio.com.ua/"+("" if path=="index" else path)
+    biz={"@type":"LocalBusiness","@id":"https://neonio.com.ua/#biz","name":"Neonio","url":"https://neonio.com.ua/","telephone":PHONE,"image":"https://neonio.com.ua/img/photo/orgazm3.JPG","logo":"https://neonio.com.ua/img/logo.png","description":"Виготовлення LED-неонових вивісок, контражурних вивісок, об’ємних літер і лайтбоксів. Фрезерна та лазерна порізка, 3D-друк.","address":{"@type":"PostalAddress","addressLocality":"Львів","addressCountry":"UA"},"areaServed":"UA","sameAs":["https://instagram.com/neonio.ua","https://t.me/neonio_ua"]}
+    ld=json.dumps({"@context":"https://schema.org","@graph":[biz,{"@type":"WebSite","url":"https://neonio.com.ua/","name":"Neonio","inLanguage":"uk"}]},ensure_ascii=False)
     nav="".join(f'<a href="/{p}">{t}</a>' for p,t in NAV)
     return f'''<!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:image" content="https://neonio.com.ua/img/photo/orgazm3.JPG">
 <meta name="theme-color" content="#06070b"><link rel="icon" href="/img/logo.png"><link rel="stylesheet" href="/css/site.css">
+<link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:locale" content="uk_UA"><meta property="og:site_name" content="Neonio"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ld}</script>
 </head><body>
 <header class="hd"><div class="wrap hd-in">
 <a class="brand" href="/"><img src="/img/logo.png" alt="" width="40" height="40"><span>NEONIO</span></a>
@@ -121,4 +127,9 @@ abc="".join(f'<div class="card bn rv"><h3>{t}</h3><p>{d}</p></div>' for t,d in a
 page("about","Про нас — Neonio","Neonio створює неонові та контражурні вивіски, об’ємні літери та лайтбокси.",phero("Про компанію","Світло — це мова, яку ми говоримо. Ми створюємо неонові та контражурні вивіски, об’ємні літери та лайтбокси, які надихають, привертають увагу і роблять ваш бренд незабутнім.")+sec(f'<div class="g3">{abc}</div><p class="lead c rv" style="margin-top:36px">Дозвольте нам зробити ваш бізнес яскравішим — з якісними, стильними та ефективними рекламними рішеннями.</p>')+steps()+gallery([("ohbaby.jpg","Неонова вивіска"),("shoty.JPG","Неонова вивіска"),("chillbox.jpg","Лайтбокс")])+form())
 cts=f'''<div class="cl"><a class="card cr rv" href="tel:{PHONE}">{ic("phone")}<span><b>Телефон</b>0 96 407 57 35</span></a><a class="card cr rv" href="https://instagram.com/neonio.ua" target="_blank" rel="noopener">{ic("ig")}<span><b>Instagram</b>@neonio.ua</span></a><a class="card cr rv" href="https://t.me/neonio_ua" target="_blank" rel="noopener">{ic("tg")}<span><b>Telegram</b>@neonio_ua</span></a><a class="card cr rv" href="viber://chat?number={PHONE}">{ic("vb")}<span><b>Viber</b>Написати в чат</span></a><div class="card cr rv">{ic("pin")}<span><b>Адреса</b>м. Львів</span></div></div>'''
 page("contact","Контакти — Neonio","Телефон, Telegram, Instagram, Viber. Neonio, м. Львів.",phero("Контакти","Напишіть або зателефонуйте, і ми допоможемо з ідеєю, макетом і розрахунком.")+sec(f'<div class="split">{cts}<div class="map rv"><iframe title="Карта" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=49.857006,24.039635&z=15&output=embed"></iframe></div></div>')+form())
+PGS=["index","services","neon_signs","acrylic_sings","acrylic_letters","lightbox","cnc","d_print","about","contact"]
+import datetime
+td=datetime.date.today().isoformat()
+open(f"{OUT}/sitemap.xml","w",encoding="utf8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f'<url><loc>https://neonio.com.ua/{"" if n=="index" else n}</loc><lastmod>{td}</lastmod><priority>{"1.0" if n=="index" else "0.8"}</priority></url>\n' for n in PGS)+'</urlset>\n')
+open(f"{OUT}/robots.txt","w",encoding="utf8").write("User-agent: *\nAllow: /\nDisallow: /crm\nDisallow: /crm.html\n\nSitemap: https://neonio.com.ua/sitemap.xml\n")
 print("ok")
