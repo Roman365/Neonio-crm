@@ -133,7 +133,7 @@ page("calculator","Калькулятор неонової вивіски — Ne
  phero("Калькулятор неонової вивіски","Вкажіть розмір, і ми одразу покажемо орієнтовну вартість. Точну ціну та візуалізацію підготуємо безкоштовно після заявки.")+calc()+sec(h2("Від чого залежить ціна","Калькулятор дає орієнтир за розміром. Остаточна вартість залежить від таких факторів.")+f'<div class="g3">{fc}</div>')+sec('<div class="c rv"><a class="btn pk" href="/vizualizator">Спробувати візуалізатор вивіски</a></div>')+steps()+form("Отримати точний розрахунок"))
 VZ='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Pacifico&family=Lobster&family=Caveat&family=Bad+Script&family=Comfortaa:wght@700&family=Russo+One&family=Oswald:wght@700&family=Jura:wght@700&family=Rubik:wght@700&family=Montserrat+Alternates:wght@700&display=swap">
 <section class="sec"><div class="wrap"><div class="vz" id="vzroot"><div class="vz-st"><canvas id="vz" aria-label="Попередній перегляд вивіски"></canvas>
-<div class="vz-res" aria-live="polite"><span>Орієнтовна вартість для цього розміру</span><b id="vzp">—</b></div>
+<div class="vz-res" aria-live="polite"><span>Орієнтовна вартість для цього розміру</span><b id="vzp">—</b><small id="vzl" class="mut" style="display:block"></small></div>
 <div class="vz-acts"><button class="btn pk" type="button" id="vzorder">Замовити цю вивіску</button><button class="btn" type="button" id="vzdl">Зберегти зображення</button></div></div>
 <div class="vz-p"><h3>Ваш текст (кожен рядок окремо)</h3><textarea id="vzt" rows="3" maxlength="120">Твій неон</textarea>
 <h3>Колір неону</h3><div class="sws" id="vzc"></div>

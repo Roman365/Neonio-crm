@@ -2,6 +2,8 @@
 (function(){
 var $=function(s){return document.querySelector(s)},cv=$("#vz"),cx;if(!cv)return;cx=cv.getContext("2d");
 var A=-1880,B=62.93,MIN=2200,SPREAD=0.3;
+// Точний розрахунок за довжиною неону: ціна = FIX + довжина(м) × PM. Поки PM=0, ціна береться за розміром (формула вище).
+var PM=0,FIX=0,SPREAD2=0.1;
 var COL=[["#f7c98b","Теплий білий"],["#e6f1ff","Холодний білий"],["#ff2d3a","Червоний"],["#ff4fb0","Рожевий"],["#9b4dff","Фіолетовий"],["#2f5bff","Синій"],["#4fc3ff","Блакитний"],["#3ddc6b","Зелений"],["#ffe14a","Жовтий"],["#ff8a2a","Помаранчевий"]];
 var FONTS=[["Marck Script","c"],["Pacifico","c"],["Lobster","c"],["Caveat","c"],["Bad Script","c"],["Comfortaa","p"],["Russo One","p"],["Oswald","p"],["Jura","p"],["Rubik","p"],["Montserrat Alternates","p"],["Russo One","d"],["Rubik","d"],["Oswald","d"],["Lobster","d"],["Montserrat Alternates","d"]];
 var S={text:"Твій неон",ci:3,fi:0,grp:"c",h:20,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true};
@@ -39,6 +41,17 @@ function colorFor(o,n,idx,t,base){
  if(m==="fill"){var p=((t*.5)%1.5)*n;return{c:base,a:idx<p?1:.18}}
  if(m==="twinkle"){var v=Math.sin(t*4+idx*2.3)*Math.sin(t*2.7+idx*1.1);return{c:base,a:v>.3?1:.35}}
  return{c:base,a:1}}
+// Довжина неону: периметр контуру літер ділимо на 2 (центральна лінія); для «подвійної лінії» береться весь периметр.
+var LC={};
+function neonLen(L,o){var key=[o.text,o.fi,o.arc,o.h,o.W,o.H].join("|");if(LC[key]!==undefined)return LC[key];
+ var SC=2,b=L.bbox,pad=Math.ceil(L.px*.3),x0=Math.floor(b.x-pad),y0=Math.floor(b.y-pad),w=Math.ceil((b.w+2*pad)*SC),h=Math.ceil((b.h+2*pad)*SC);
+ if(w<2||h<2||w*h>9e6)return LC[key]=0;
+ var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d",{willReadFrequently:true});g.scale(SC,SC);g.translate(-x0,-y0);g.fillStyle="#000";g.font=fontStr(L.f,L.px);
+ L.chars.forEach(function(ch){glyph(g,ch,function(t){g.fillText(t,0,0)})});
+ var d=g.getImageData(0,0,w,h).data,f=0,i,x,y,a,r,dn;
+ for(y=0;y<h-1;y++)for(x=0;x<w-1;x++){i=(y*w+x)*4+3;a=d[i]>127;if(a!==(d[i+4]>127))f++;if(a!==(d[i+w*4]>127))f++}
+ var per=f*Math.PI/4/SC*L.cmpp;var dbl=FONTS[o.fi][1]==="d";
+ return LC[key]=dbl?per:per/2}
 function draw(g,o,t){
  g.clearRect(0,0,o.W,o.H);g.drawImage(bgCanvas(o.bg),0,0,o.W,o.H);
  var L=layout(g,o),k=o.W/1400,base=COL[o.ci][0],n=L.chars.length,pcm=1/L.cmpp,offpx=o.off/10*pcm,dbl=FONTS[o.fi][1]==="d";
@@ -69,7 +82,7 @@ function draw(g,o,t){
  g.save();g.fillStyle=o.bg==="light"?"#333":"#e8eaf2";g.font="600 "+Math.round(26*k)+"px -apple-system,Segoe UI,Arial,sans-serif";g.textAlign="center";
  if(n)g.fillText(L.wcm+" × "+L.hcm+" см",o.W/2,Math.min(o.H-40*k,L.bbox.y+L.bbox.h+offpx+40*k));
  g.textAlign="right";g.fillStyle=o.bg==="light"?"rgba(0,0,0,.45)":"rgba(255,255,255,.45)";g.font="500 "+Math.round(20*k)+"px sans-serif";g.fillText("візуалізація: neonio.com.ua",o.W-24*k,o.H-20*k);g.restore();
- return L}
+ L.len=neonLen(L,o);return L}
 // ---------- UI
 function opts(){return{text:S.text||" ",ci:S.ci,fi:S.fi,h:Math.max(5,+S.h||20),arc:S.arc,anim:S.anim,back:S.back,off:S.off,bc:S.bc,bg:S.bg,on:true,W:W,H:H}}
 var last=null,t0=performance.now(),run=true;
@@ -78,9 +91,9 @@ function frame(){if(run){last=draw(cx,opts(),(performance.now()-t0)/1000);upd(la
 function kick(){var was=run;run=true;if(S.anim==="none"||!was)requestAnimationFrame(frame)}
 function redraw(){run=true;requestAnimationFrame(frame)}
 function nf(x){return x.toLocaleString("uk-UA")}
-function upd(L){var el=$("#vzp");if(!el||!L)return;var w=L.wcm,h=L.hcm;if(!(w>=10&&h>=10)){el.textContent="—";return}
+function upd(L){var el=$("#vzp");if(!el||!L)return;var w=L.wcm,h=L.hcm,ln=$("#vzl");if(ln)ln.textContent=L.len>0?"Довжина неону ≈ "+(Math.round(L.len)/100).toLocaleString("uk-UA",{minimumFractionDigits:1,maximumFractionDigits:1})+" м":"";if(!(w>=10&&h>=10)){el.textContent="—";return}
  if(Math.max(w,h)>300){el.textContent="Індивідуально";cur="";return}
- var mid=Math.max(MIN,A+B*(w+h)),lo=Math.round(mid*(1-SPREAD)/100)*100,hi=Math.round(mid*(1+SPREAD)/100)*100;el.textContent=nf(lo)+" – "+nf(hi)+" грн";cur=w+"×"+h+" см, "+nf(lo)+" – "+nf(hi)+" грн"}
+ var mid=Math.max(MIN,A+B*(w+h)),sp=SPREAD;if(PM>0&&L.len>0){mid=Math.max(MIN,FIX+L.len/100*PM);sp=SPREAD2}var lo=Math.round(mid*(1-sp)/100)*100,hi=Math.round(mid*(1+sp)/100)*100;el.textContent=nf(lo)+" – "+nf(hi)+" грн";cur=w+"×"+h+" см, неон ≈ "+(Math.round(L.len)/100)+" м, "+nf(lo)+" – "+nf(hi)+" грн"}
 var cur="";
 function btns(id,items,sel,attr){$(id).innerHTML=items.map(function(it,i){return'<button type="button" class="vb'+(sel(i,it)?" on":"")+'" data-'+attr+'="'+(it.v!==undefined?it.v:i)+'">'+(it.t||it)+"</button>"}).join("")}
 function build(){
