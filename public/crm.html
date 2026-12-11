@@ -1266,8 +1266,18 @@ function shopView(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
  ${reqBlock(o)}
  <div class="svr w"><span>Коментарі майстра</span>${wcList(o,role!=="worker")||'<div class="mut">Поки немає</div>'}<textarea id="wc-t" rows="3" placeholder="Нюанси, зауваження по виготовленню…" style="width:100%;margin-top:8px"></textarea><button class="btn" data-a="wcadd" data-id="${o.id}" style="margin-top:8px;width:100%">Зберегти коментар</button></div>
  ${role==="worker"?"":histBlock(o)}</div><div class="acts"><span></span><div style="display:flex;gap:8px"><button class="btn g" data-a="olab" data-id="${o.id}">🏷 Етикетка</button>${role==="worker"?"":`<button class="btn g" data-a="oedit" data-id="${o.id}">Редагувати</button>`}<button class="btn" data-a="close">Закрити</button></div></div></div>`)}
+let mpOff=0;
+function myPay(){const w=myWk();if(!w)return"";const d=new Date(today()+"T00:00:00");d.setDate(1);d.setMonth(d.getMonth()-mpOff);const ym=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+ const X=payCalc(ym),r=X.W[w]||{n:{},sum:0,det:[]},r2=x=>Math.round(x*100)/100,ps=[ym,ym+":1",ym+":2"],A=(S.adj||[]).filter(a=>a.who===w&&ps.includes(a.per)),sm=k=>r2(A.filter(a=>a.kind===k).reduce((x,a)=>x+num(a.amt),0)),bo=sm("bonus"),fi=sm("fine"),ad=sm("adv"),net=r2(r.sum+bo-fi-ad);
+ const det=(r.det||[]).slice().sort((a,b)=>(b.o.dl||"").localeCompare(a.o.dl||""));
+ return`<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px">💰 Мій заробіток: ${esc(perName(ym))}</b><span style="margin-left:auto;display:flex;gap:6px"><button class="chip" data-a="mpm" data-v="0" aria-pressed="${mpOff===0}">Цей місяць</button><button class="chip" data-a="mpm" data-v="1" aria-pressed="${mpOff===1}">Минулий</button></span></div>
+ <div style="font-size:30px;font-weight:800;margin:8px 0">${money(r.sum)}</div>
+ <div class="mut" style="font-size:13px">${STG.filter(([k])=>r.n[k]).map(([k,l])=>esc(l)+": "+r.n[k]).join(" · ")||"Поки немає записаних робіт"}</div>
+ ${bo||fi||ad?`<div style="margin-top:8px;font-size:14px">${bo?"Премії: <b>+"+money(bo)+"</b> ":""}${fi?"Штрафи: <b>−"+money(fi)+"</b> ":""}${ad?"Аванси: <b>−"+money(ad)+"</b> ":""}<br>До виплати: <b>${money(net)}</b></div>`:""}
+ ${det.length?`<details style="margin-top:8px"><summary>З чого складається (${det.length})</summary><table style="margin-top:6px;width:100%"><tr class="hd"><th>Замовлення</th><th>Робота</th><th style="text-align:right">Сума</th></tr>${det.map(x=>`<tr><td>${esc(x.o.name||"")}<div class="mut" style="font-size:11px">${fd(x.o.dl||x.o.od)}</div></td><td>${esc((STG.find(z=>z[0]===x.k)||[0,x.k])[1])}</td><td style="text-align:right">${money(x.am)}</td></tr>`).join("")}</table></details>`:""}
+ <p class="mut" style="font-size:12px;margin:8px 0 0">Розрахунок за ставками цеху, замовлення враховуються за місяцем дедлайну. Остаточна сума, як у відомості.</p></div>`}
 function shopPage(){
- return`<div class="top"><h1>Цех</h1><span class="mut shophint">Без цін і оплат: лише те, що потрібно для виготовлення</span></div>${role==="worker"?(myWk()?`<div class="card wkinfo" style="margin-bottom:12px">Ви працюєте як <b>${esc(myWk())}</b>. Натисніть <b>+</b> у «Хто зробив» або «Хто запакував», щоб записати замовлення на себе.</div>`:`<div class="card" style="margin-bottom:12px"><b>Акаунт не прив’язано до імені майстра.</b> <span class="mut">Попросіть власника вибрати ваше ім’я у вкладці «Користувачі». Без цього позначати виконання не можна.${me&&me.role==="owner"?" У режимі перегляду власник бачить кнопки неактивними.":""}</span></div>`):""}<div class="stbar"><div class="tools"><input id="q" placeholder="Пошук: назва, колір, адреса" value="${esc(q)}" aria-label="Пошук"><div class="chs">${stChips()}</div></div></div><div id="list">${listHTML()}</div>`;
+ return`<div class="top"><h1>Цех</h1><span class="mut shophint">Без цін і оплат: лише те, що потрібно для виготовлення</span></div>${role==="worker"?(myWk()?`<div class="card wkinfo" style="margin-bottom:12px">Ви працюєте як <b>${esc(myWk())}</b>. Натисніть <b>+</b> у «Хто зробив» або «Хто запакував», щоб записати замовлення на себе.</div>`:`<div class="card" style="margin-bottom:12px"><b>Акаунт не прив’язано до імені майстра.</b> <span class="mut">Попросіть власника вибрати ваше ім’я у вкладці «Користувачі». Без цього позначати виконання не можна.${me&&me.role==="owner"?" У режимі перегляду власник бачить кнопки неактивними.":""}</span></div>`):""}${role==="worker"?myPay():""}<div class="stbar"><div class="tools"><input id="q" placeholder="Пошук: назва, колір, адреса" value="${esc(q)}" aria-label="Пошук"><div class="chs">${stChips()}</div></div></div><div id="list">${listHTML()}</div>`;
 }
 const payKeys=()=>[...new Set([today().slice(0,7),...S.orders.map(o=>(o.dl||o.od||"").slice(0,7)).filter(Boolean)])].sort().reverse();
 let smSet=false;
@@ -1279,7 +1289,7 @@ function payCalc(m0){
  const wrate=(w,k)=>{const r=(S.wr||{})[w];return r&&r[k]!==undefined&&r[k]!==""?num(r[k]):null};
  const pf=(o,k,w)=>{if(k==="asm"){const x=wrate(w,o.kind==="out"?"asmOut":"asm");return x!==null?num(o.e)*x:(num(o.asm)||num(o.e)*rateAsm(o))}const x=wrate(w,k);return x!==null?x:num(S.rates[k])};
  const W={};S.workers.forEach(w=>W[w]={n:{},sum:0});
- L.forEach(o=>STG.forEach(([k])=>{const w=(o.stg||{})[k];if(!w)return;const r=W[w]=W[w]||{n:{},sum:0};r.n[k]=(r.n[k]||0)+1;r.sum+=pf(o,k,w)}));
+ L.forEach(o=>STG.forEach(([k])=>{const w=(o.stg||{})[k];if(!w)return;const r=W[w]=W[w]||{n:{},sum:0};r.n[k]=(r.n[k]||0)+1;const am=pf(o,k,w);r.sum+=am;(r.det=r.det||[]).push({o,k,am})}));
  Object.values(W).forEach(r=>r.sum=r2(r.sum));
  const total=r2(Object.values(W).reduce((a,r)=>a+r.sum,0));
  const UL=L.filter(o=>o.cur==="UAH"),months=m0?(m0.includes(":")?0.5:1):Math.max(1,keys.length),M=S.mgr||[],names=M.map(x=>x.name);
@@ -1687,6 +1697,7 @@ document.addEventListener("click",e=>{
  if(a==="home"){e.preventDefault();const V=VIEWS[eff()]||VIEWS.worker;view=V.includes("orders")?"orders":V[0];msg="";q=""}
   else if(a==="nav"){view=t.dataset.v;msg="";q=""}
  else if(a==="fs")fs=t.dataset.v;
+ else if(a==="mpm"){mpOff=+t.dataset.v}
  else if(a==="shf"){const v=t.dataset.v;shF.has(v)?shF.delete(v):shF.add(v)}
  else if(a==="lgall"){lgall=true}
  else if(a==="lgpg"){lgpg=+t.dataset.p||1;$("#lgbody").innerHTML=lgBody();labelize();const d=$("#lgd");if(d)d.scrollIntoView({block:"start"});return}
