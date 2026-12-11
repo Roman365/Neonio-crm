@@ -2,8 +2,9 @@
 (function(){
 var $=function(s){return document.querySelector(s)},cv=$("#vz"),cx;if(!cv)return;cx=cv.getContext("2d");
 var A=-1880,B=62.93,MIN=2200,SPREAD=0.3;
-// Точний розрахунок за довжиною неону: ціна = FIX + довжина(м) × PM. Поки PM=0, ціна береться за розміром (формула вище).
-var PM=0,FIX=0,SPREAD2=0.1;
+// Ціна за довжиною неону: FIX + довжина(м) × PM. Підібрано за ~180 виконаними замовленнями у гривні (лінійна підгонка).
+// Для довідки: матеріали неону (стрічка 1 см 40,72 + силікон 6 мм 36,55) ≈ 77,27 грн/м, це лише собівартість.
+var PM=985,FIX=1736,SPREAD2=0.2;
 var COL=[["#f7c98b","Теплий білий"],["#e6f1ff","Холодний білий"],["#ff2d3a","Червоний"],["#ff4fb0","Рожевий"],["#9b4dff","Фіолетовий"],["#2f5bff","Синій"],["#4fc3ff","Блакитний"],["#3ddc6b","Зелений"],["#ffe14a","Жовтий"],["#ff8a2a","Помаранчевий"]];
 var FONTS=[["Marck Script","c"],["Pacifico","c"],["Lobster","c"],["Caveat","c"],["Bad Script","c"],["Comfortaa","p"],["Russo One","p"],["Oswald","p"],["Jura","p"],["Rubik","p"],["Montserrat Alternates","p"],["Russo One","d"],["Rubik","d"],["Oswald","d"],["Lobster","d"],["Montserrat Alternates","d"]];
 var S={text:"Твій неон",ci:3,fi:0,grp:"c",h:20,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true};
