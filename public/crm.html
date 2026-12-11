@@ -2328,7 +2328,7 @@ function rebuild(){
  n.orders.sort(byIx);n.mats.sort(byIx);n.log.sort((a,b)=>(a.ts||0)-(b.ts||0));
  S=n;shadow.clear();CACHE.forEach((d,p)=>shadow.set(p,cj(d)));
  norm();save()}
-function afterReady(){setTimeout(()=>{try{imgSync()}catch(e){}},1500);try{const u=(S.users||[]).find(x=>x.id===sessionStorage.getItem("neon-sid")||localStorage.getItem("neon-sid"));if(u)window.__keep=!!localStorage.getItem("neon-sid");setMe(u||null);try{const v=sessionStorage.getItem("neon-vas");if(me&&me.role==="owner"&&(v==="manager"||v==="worker")){vas=v;applyRole()}}catch(e){}}catch(e){}render()}
+function afterReady(){setTimeout(()=>{try{imgSync()}catch(e){}},1500);try{const sid=sessionStorage.getItem("neon-sid")||localStorage.getItem("neon-sid"),u=sid&&(S.users||[]).find(x=>x.id===sid);if(u)window.__keep=!!localStorage.getItem("neon-sid");setMe(u||null);try{const v=sessionStorage.getItem("neon-vas");if(me&&me.role==="owner"&&(v==="manager"||v==="worker")){vas=v;applyRole()}}catch(e){}}catch(e){}render()}
 function ready(){
  if(CANW===false){SYNC="noacc";render();return}
  if(!CACHE.has("cfg/main")){if(SYNC!=="empty"){SYNC="empty";render()}return}
