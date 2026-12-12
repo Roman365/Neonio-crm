@@ -1257,21 +1257,22 @@ const ordUrl=o=>ARTURL+"#o-"+o.id;
 const ordParts=o=>{const L=(o.wo?o.wl:(o.mats||suggest(o)))||[],rows=L.map(r=>({r,m:S.mats.find(x=>x.id===r.mid)})).filter(x=>x.m),t=x=>(x.m.art?x.m.art+" ":"")+(x.m.pw>0?x.m.pw+" Вт":"")+(x.m.pw>0?"":x.m.name)+(x.r.q!==1?" × "+x.r.q:""),isP=x=>num(x.m.pw)>0&&!x.m.led,isC=x=>/пульт|димер|контролер/i.test(x.m.name),isM=x=>!isP(x)&&!isC(x)&&!x.m.led&&(/кріпл/i.test(x.m.cat||"")||/^k/.test(String(x.r.src||""))||/кріплен|ланцюг|липуч|тримач|дюбел|трос/i.test(x.m.name));
  const nm=x=>(x.m.art?x.m.art+" ":"")+(x.m.name||"").replace(/\s*·.*$/,"").slice(0,x.m.art?24:34)+(x.r.q!==1?" × "+x.r.q:"");
  return{psu:rows.filter(isP).map(t),ctl:rows.filter(isC).map(nm),mnt:rows.filter(isM).map(nm)}};
+const lbUniq=a=>{const k=new Set();return a.filter(x=>{const t=String(x).trim().toLowerCase().replace(/\s+/g," ");if(!t||k.has(t))return false;k.add(t);return true})},lbDd=t=>lbUniq(String(t||"").split(/\s*[,;]\s*/)).join(", ");
 function ordLabel(o,dpi){const W_=100,H_=100,px=dpi/25.4,W=Math.round(W_*px),H=Math.round(H_*px),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#000";g.textBaseline="top";
  const mg=Math.round(3.5*px),box=Math.round(34*px);lbQR(g,ordUrl(o),mg,mg,box);const tx=mg*2+box,tw=W-tx-mg;
  const f=lbFit(g,o.name||"Замовлення",tw,Math.round(box*.45),Math.round(8*px),Math.round(3*px),"800",1.1);g.font="800 "+f.px+"px "+lbFont;f.L.forEach((l,i)=>g.fillText(l,tx,mg+Math.round(i*f.px*1.1)));
  let y=mg+Math.round(f.L.length*f.px*1.1+1.2*px);const lp=Math.round(3.9*px);g.font="600 "+lp+"px "+lbFont;
  [o.dl?"Дедлайн: "+fd(o.dl):"",o.size?"Розмір: "+o.size:"",[o.e?"E "+o.e:"",o.len?"неон "+o.len+" см":""].filter(Boolean).join(" · ")].filter(Boolean).forEach(t=>{lbCapt(g,t,tx+tw/2,y,tw,lp);g.textAlign="left";y+=Math.round(lp*1.3)});
- const P=ordParts(o),LED=okCols(o).map(cc=>{const m=S.mats.find(x=>x.id===cc.mid);return"LED: "+(m?(TKN[m.tk]||m.tk||m.name)+" · "+m.vt+"В · "+(m.art||""):"?")+(num(cc.cm)>0?" — "+num(cc.cm)+" см":"")});
+ const P=ordParts(o),LED=okCols(o).map(cc=>{const m=S.mats.find(x=>x.id===cc.mid);return(m?m.name:"LED: ?")+(num(cc.cm)>0?" — "+num(cc.cm)+" см":"")});
  if(!LED.length&&o.color)LED.push("LED: "+o.color);
- const one=t=>String(t||"").replace(/\s*\n\s*/g," / ").trim(),WC=(o.wcl||[]).slice(-2).map(x=>one(x.t)).join(" | ");
- const SEC=[["Блок живлення",P.psu.join("; ")],["Пульт / димер",P.ctl.join("; ")],["Кріплення",P.mnt.join("; ")],["Комплектація",one(o.kit)],["Матеріал",one(o.mat)],["Примітки",one(o.cm)],["Коментар майстра",WC]].filter(x=>x[1]);
+ const one=t=>lbDd(String(t||"").replace(/\s*\n\s*/g," / ").trim()),WC=(o.wcl||[]).slice(-2).map(x=>one(x.t)).join(" | ");
+ const SEC=[["Блок живлення",lbUniq(P.psu).join("; ")],["Пульт / димер",lbUniq(P.ctl).join("; ")],["Кріплення",lbUniq(P.mnt).join("; ")],["Комплектація",one(o.kit)],["Матеріал",one(o.mat)],["Примітки",one(o.cm)],["Коментар майстра",WC]].filter(x=>x[1]);
  const y0=mg+box+Math.round(2.5*px),aw=W-2*mg,ah=H-mg-y0;
  g.strokeStyle="#000";g.lineWidth=Math.max(1,Math.round(.3*px));g.beginPath();g.moveTo(mg,y0-Math.round(1.2*px));g.lineTo(W-mg,y0-Math.round(1.2*px));g.stroke();
  let fp=Math.round(4.2*px),mn=Math.round(2.3*px),lines=[];
- for(;fp>=mn;fp--){g.font="700 "+fp+"px "+lbFont;lines=[];LED.slice(0,6).forEach(t=>lines.push(t));SEC.forEach(([l,t])=>lbWrap(g,l+": "+t,aw).forEach(x=>lines.push(x)));if(lines.length*fp*1.2<=ah)break}
+ for(;fp>=mn;fp--){g.font="700 "+fp+"px "+lbFont;lines=[];LED.slice(0,6).forEach(t=>lbWrap(g,t,aw).forEach(x=>lines.push(x)));SEC.forEach(([l,t])=>lbWrap(g,l+": "+t,aw).forEach(x=>lines.push(x)));if(lines.length*fp*1.2<=ah)break}
  const cap=Math.max(1,Math.floor(ah/(fp*1.2)));if(lines.length>cap){lines=lines.slice(0,cap);let t=lines[cap-1];g.font="700 "+fp+"px "+lbFont;while(t.length>1&&g.measureText(t+"…").width>aw)t=t.slice(0,-1);lines[cap-1]=t+"…"}
- g.font="700 "+fp+"px "+lbFont;g.fillStyle="#000";g.textAlign="left";lines.forEach((t,i)=>{const lh=Math.round(fp*1.2);let tt=t;if(i<LED.length){g.font="700 "+fp+"px "+lbFont;let q=fp;while(q>mn&&g.measureText(tt).width>aw){q--;g.font="700 "+q+"px "+lbFont}}g.fillText(tt,mg,y0+i*lh);g.font="700 "+fp+"px "+lbFont});return c}
+ g.font="700 "+fp+"px "+lbFont;g.fillStyle="#000";g.textAlign="left";lines.forEach((t,i)=>{g.fillText(t,mg,y0+i*Math.round(fp*1.2))});return c}
 function ordLabelSheet(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const c=ordLabel(o,300);openOv(`<div class="sheet" role="dialog" aria-label="Етикетка"><h1>Етикетка: ${esc(o.name)}</h1><img src="${c.toDataURL("image/png")}" alt="Етикетка" style="width:100%;border:1px solid var(--ln);border-radius:8px;background:#fff"><p class="mut" style="margin:8px 0">100×100 мм. QR відкриває картку цього замовлення в CRM.</p><div class="bad" id="ol-m" role="status" style="min-height:20px"></div><div class="acts"><button class="btn g" data-a="scback" data-id="${id}">Назад</button><button class="btn g" data-a="olpdf" data-id="${id}">Зберегти PDF</button><button class="btn" data-a="olprn" data-id="${id}">🖨 Друк</button></div></div>`)}
 function shopView(id){const o=S.orders.find(x=>x.id===id);if(!o)return;
  const nl=t=>esc(t).replace(/\n/g,"<br>"),row=(l,v,w)=>v?`<div class="svr${w?" w":""}"><span>${l}</span><div>${v}</div></div>`:"",
