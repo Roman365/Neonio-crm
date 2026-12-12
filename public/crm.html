@@ -506,8 +506,9 @@ function neoMigrate(){
  (S.orders||[]).forEach(o=>{o.volt=o.volt||12;o.step=o.step||"1";o.wl=[];o.mats=[];o.cols=colsFromText(o.color||"",o.step,o.volt);if(o.st!=="done"){o.wo=false;o.mats=suggest(o)}})}
 const stepOf=m=>m.stp==="1"?"1":"*";
 const stepOk=(m,st)=>m.stp!=="1"||String(st||"1")==="1";
-const ledList=()=>S.mats.filter(m=>m.led&&m.tk&&!m.arch);
-const ledFor=(tk,st,v)=>{const L=ledList().filter(x=>x.tk===tk&&stepOk(x,st));return L.find(x=>(x.vts&&x.vts.length?x.vts:[x.vt]).includes(num(v)||12))||L[0]};
+const wpOf=m=>/вологозахищ|IP\s?6[5-8]/i.test((m.cat||"")+" "+(m.name||""));
+const ledList=k=>S.mats.filter(m=>m.led&&m.tk&&!m.arch&&(!k||wpOf(m)===(k==="out")));
+const ledFor=(tk,st,v,k)=>{const L=ledList(k).filter(x=>x.tk===tk&&stepOk(x,st));return L.find(x=>(x.vts&&x.vts.length?x.vts:[x.vt]).includes(num(v)||12))||L[0]};
 const locTxt=m=>[m.rk&&"Стелаж "+m.rk,m.sh&&"Полиця "+m.sh,m.ce&&"Комірка "+m.ce].filter(Boolean).join(" · ");
 const locBadge=m=>{const t=locTxt(m);return t?`<span class="loc" title="Місце на складі">📍 ${esc(t)}</span>`:""};
 const colName=id=>{const m=S.mats.find(x=>x.id===id);return m?(TKN[m.tk]||m.tk||m.name)+" · "+m.vt+"В · "+m.art:"?"};
@@ -515,7 +516,7 @@ const colText=o=>{if(!(o.cols&&o.cols.length))return o.color||"";const j=o.cols.
 const COLSET={WW:"WW",CW:"CW",NW:"NW",IB:"IB",IC:"IB",LY:"LY",PL:"PL",G:"G",P:"P",Y:"Y",O:"O","О":"O",R:"R",B:"B"};
 const COLNAMES=[[/(білий\s+тепл|тепл\S*\s+білий)/,"WW"],[/(білий\s+холод|холод\S*\s+білий)/,"CW"],[/нейтрал/,"NW"],[/лимон/,"LY"],[/жовт/,"Y"],[/оранж/,"O"],[/черво/,"R"],[/рожев/,"P"],[/фіолет/,"PL"],[/син/,"B"],[/(голуб|блакит)/,"IB"],[/зелен/,"G"]];
 const colTok=t=>{const raw=String(t||""),c=[...new Set(raw.split(/[^A-Za-zА-Яа-яІіЇїЄєҐґ]+/).map(w=>COLSET[w.toUpperCase()]).filter(Boolean))];if(c.length)return c;const x=raw.toLowerCase().replace(/жовт\S*\s+лимо\S*/g," лимон ");return COLNAMES.filter(([re])=>re.test(x)).map(a=>a[1])};
-const colsFromText=(t,st,v)=>colTok(t).map(tk=>{const m=ledFor(tk,st,v);return m?{mid:m.id,cm:0}:null}).filter(Boolean);
+const colsFromText=(t,st,v,k)=>colTok(t).map(tk=>{const m=ledFor(tk,st,v,k);return m?{mid:m.id,cm:0}:null}).filter(Boolean);
 const stripPow=o=>{const R=o.mats.filter(r=>ledList().some(x=>x.id===r.mid)),m=Math.round(R.reduce((a,r)=>a+num(r.q),0)*100)/100,w=R.reduce((a,r)=>a+num(r.q)*wOf(S.mats.find(x=>x.id===r.mid)),0);return m+" м, "+Math.round(w)+" Вт"};
 const SUP="https://neonovi.com.ua/search/?q=";
 const supUrl=m=>/^https:\/\//.test(m.url||"")?m.url:m.art?SUP+encodeURIComponent(m.art):"";
@@ -675,6 +676,7 @@ const cutM=o=>o?(num(o.cut)>0?num(o.cut):Math.round((num(o.len)+2*(num(o.w)+num(
 const rateAsm=o=>o&&o.kind==="out"?(num(S.rates.asmOut)||40):num(S.rates.asm);
 const asmOf=o=>num(o.asm)||num(o.e)*rateAsm(o);
 const okCols=o=>(o.cols||[]).filter(c=>S.mats.some(x=>x.id===c.mid));
+function kindCols(o){const k=o.kind==="out"?"out":"in",L=ledList(k);(o.cols||[]).forEach(c=>{const m=S.mats.find(x=>x.id===c.mid);if(!m||!m.led||wpOf(m)===(k==="out"))return;const q=L.filter(x=>x.tk===m.tk&&stepOk(x,o.step)),n=q.find(x=>x.vt===m.vt)||q[0];if(n)c.mid=n.id});specOf(o);return o}
 function specOf(o){const m=okCols(o).map(c=>S.mats.find(x=>x.id===c.mid));if(m.length){o.volt=m[0].vt||12;o.step=m[0].stp==="1"?"1":"2.5"}return o}
 const orderPower=o=>{const C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0);let w=0,m=0;C.forEach(c=>{const it=S.mats.find(x=>x.id===c.mid);if(!it)return;const cm=num(c.cm)>0?num(c.cm):tot/C.length;m+=cm/100;w+=cm/100*wOf(it)});return{m:Math.round(m*100)/100,w:Math.round(w*10)/10}};
 const pwInfo=o=>{const P=orderPower(o);if(!(P.w>0))return null;const V=num(o.volt)||12,need=Math.round(P.w*resK()*10)/10,pl=psuPlan(need,V);return{P,V,need,pl}};
@@ -742,7 +744,7 @@ ${(()=>{const SL=shortList();return SL.length?`<div class="card" style="margin-b
  <details id="lgd" class="card dt" style="margin-top:22px"${lgopen?" open":""}><summary>Журнал рухів складу</summary><div style="margin-top:10px">${lgTools()}</div><div id="lgbody">${lgBody()}</div></details>`;
 }
 const DFB={PR:"P"};
-const stripParts=o=>{const toks=colTok(o.color),C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0),parts=[];if(C.length)C.forEach(c=>{const cm=num(c.cm)>0?num(c.cm):tot/C.length;if(cm>0&&S.mats.some(x=>x.id===c.mid))parts.push({mid:c.mid,cm})});else if(toks.length&&tot>0)toks.forEach(tk=>{const m=ledFor(tk,o.step,o.volt);if(m)parts.push({mid:m.id,cm:tot/toks.length})});return{parts,tot}};
+const stripParts=o=>{const toks=colTok(o.color),C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0),parts=[];if(C.length)C.forEach(c=>{const cm=num(c.cm)>0?num(c.cm):tot/C.length;if(cm>0&&S.mats.some(x=>x.id===c.mid))parts.push({mid:c.mid,cm})});else if(toks.length&&tot>0)toks.forEach(tk=>{const m=ledFor(tk,o.step,o.volt,o.kind==="out"?"out":"in");if(m)parts.push({mid:m.id,cm:tot/toks.length})});return{parts,tot}};
 const difTh=o=>num(o.dif)||+((o.size||"").match(/(\d{1,2})\s*мм/)||[])[1]||0;
 const difRows=(o,parts,tot)=>{const th=difTh(o),out=[];if(!th||!(tot>0))return out;const g={};parts.forEach(p=>{const m=S.mats.find(x=>x.id===p.mid),c=m&&m.tk;if(!c)return;const kk=/^(WW|CW|NW|W|RGB)$/.test(c)?"W":(DFB[c]||c);g[kk]=(g[kk]||0)+p.cm/100});if(!Object.keys(g).length&&/біл/i.test(o.color||""))g.W=tot/100;Object.keys(g).forEach(kk=>{if(!(g[kk]>0))return;const m=S.mats.find(x=>x.dt===th&&x.tk===kk);out.push(m?{mid:m.id,q:Math.round(g[kk]*100)/100}:{miss:kk,q:Math.round(g[kk]*100)/100})});return out};
 function updDif(){const el=$("#dhint");if(!el||!D||!D.o)return;const o={...D.o};if($("#e-len"))o.len=num($("#e-len").value);const th=difTh(o),{parts,tot}=stripParts(o);if(!th){el.textContent="Оберіть ширину, щоб автопідбір додав силікон потрібного кольору.";return}const R=difRows(o,parts,tot);el.innerHTML=R.length?R.map(r=>r.mid?esc(S.mats.find(m=>m.id===r.mid).name.replace(/^.*\.\s*/,""))+" "+th+" мм: <b>"+r.q+" м</b>":'<span class="bad">немає силікону '+th+' мм для кольору '+esc(r.miss)+"</span>").join("; "):"Обрати стрічку й довжину неону, щоб порахувати силікон."}
@@ -751,7 +753,7 @@ function suggest(o){
  const th=((o.size||"").match(/(\d{1,2})\s*мм/)||[])[1],toks=colTok(o.color),k=(o.kit||"").toLowerCase();
  const C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0),parts=[];
  if(C.length)C.forEach(c=>{const cm=num(c.cm)>0?num(c.cm):tot/C.length;if(cm>0&&S.mats.some(x=>x.id===c.mid))parts.push({mid:c.mid,cm})});
- else if(toks.length&&tot>0)toks.forEach(tk=>{const m=ledFor(tk,o.step,o.volt);if(m)parts.push({mid:m.id,cm:tot/toks.length})});
+ else if(toks.length&&tot>0)toks.forEach(tk=>{const m=ledFor(tk,o.step,o.volt,o.kind==="out"?"out":"in");if(m)parts.push({mid:m.id,cm:tot/toks.length})});
  parts.forEach(p=>{const it=S.mats.find(x=>x.id===p.mid),st=it&&it.stp==="1"?1:parseFloat(o.step||"1");out.push({mid:p.mid,q:Math.round(Math.ceil(p.cm/st-1e-9)*st*10)/1000})});
  const strip=out.reduce((a,r)=>a+r.q,0);
  out.push(...difRows(o,parts,tot).filter(r=>r.mid));
@@ -766,10 +768,10 @@ function suggest(o){
  return out;
 }
 function crows(){
- const el=$("#crows");if(!el||!D||!D.o)return;const W=role==="worker",L=ledList(),cols=D.o.cols;if(!cols.length&&!W&&L.length)cols.push({mid:"",cm:0});const oldN=D.o.color&&cols.length===1&&!cols[0].mid?`<div class="mut" style="margin-bottom:6px">Старий запис кольору: ${esc(D.o.color)}. Оберіть стрічку зі складу.</div>`:"";
+ const el=$("#crows");if(!el||!D||!D.o)return;const W=role==="worker",L=ledList(D.o.kind==="out"?"out":"in"),cols=D.o.cols;if(!cols.length&&!W&&L.length)cols.push({mid:"",cm:0});const oldN=D.o.color&&cols.length===1&&!cols[0].mid?`<div class="mut" style="margin-bottom:6px">Старий запис кольору: ${esc(D.o.color)}. Оберіть стрічку зі складу.</div>`:"";
  const TKO=Object.keys(TKN),tks=TKO.filter(k=>L.some(m=>m.tk===k)),chips=()=>{const on=new Set(cols.map(c=>{const m=S.mats.find(x=>x.id===c.mid);return m&&m.tk}).filter(Boolean));return tks.length?`<div class="tkrow" role="group" aria-label="Кольори стрічки (можна обрати кілька)">${tks.map(k=>`<button type="button" class="tkc${on.has(k)?" on":""}" data-a="ctg" data-tk="${k}" title="${esc(TKN[k])}" aria-pressed="${on.has(k)}"${W?" disabled":""}><i class="cdot" style="margin:0;background:${k==="RGB"?"conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)":TKCOL[k]||"#ccc"}" aria-hidden="true"></i>${k}</button>`).join("")}</div>`:""};
  const opt=(m,c)=>`<option value="${m.id}"${optSty(m)}${m.id===c.mid?" selected":""}>${optDot(m)}${esc(mn(m))} (${m.qty>0?"є "+m.qty+" "+esc(m.unit):"немає на складі"})</option>`,grp=c=>{const G={},cur0=S.mats.find(x=>x.id===c.mid),LL=(cur0&&cur0.tk?L.filter(m=>m.tk===cur0.tk):L);stkCatOrder().forEach(c=>{G[c]=[]});LL.forEach(m=>{const k=m.cat||"Інше";(G[k]=G[k]||[]).push(m)});Object.keys(G).forEach(k=>{if(!G[k].length)delete G[k]});if(c.mid&&!L.some(m=>m.id===c.mid)){const m=S.mats.find(x=>x.id===c.mid);if(m)(G["Інше"]=G["Інше"]||[]).push(m)}return Object.keys(G).map(k=>`<optgroup label="${esc(k)}">${G[k].map(m=>opt(m,c)).join("")}</optgroup>`).join("")};
- el.innerHTML=oldN+(W?"":`<div class="mut" style="font-size:12px;margin-bottom:4px">Оберіть один або кілька кольорів: для кожного додасться стрічка</div>${chips()}`)+(cols.length?cols.map((c,i)=>`<div class="mr"><div style="min-width:0">${cols.length>1?`<div class="mut" style="font-size:12px;font-weight:700;margin-bottom:4px">Колір ${i+1}</div>`:""}<div style="display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px">${dotOf(S.mats.find(m=>m.id===c.mid))}<select data-ci="${i}"${W?" disabled":""} aria-label="Стрічка зі складу" style="flex:1;min-width:0">${c.mid&&S.mats.some(m=>m.id===c.mid)?"":'<option value="" selected>— оберіть стрічку зі складу —</option>'}${grp(c)}</select></div></div><input type="number" min="0" step="any" data-cc="${i}" value="${c.cm||""}" placeholder="см" aria-label="Довжина цієї стрічки, см"${W?" disabled":""}><span class="mut">${c.cm?"см неону":""}</span>${W?"<span></span>":`<button class="x" data-a="cdel" data-i="${i}" aria-label="Прибрати стрічку">×</button>`}</div>`).join(""):`<div class="mut" style="margin-bottom:8px">${D.o.color?"Старий запис кольору: "+esc(D.o.color)+". Оберіть стрічку зі складу.":"Оберіть стрічку зі складу."}</div>`);
+ el.innerHTML=oldN+(W?"":`<div class="mut" style="font-size:12px;margin-bottom:4px">Оберіть один або кілька кольорів: для кожного додасться стрічка. ${D.o.kind==="out"?"Вулична вивіска: лише вологозахищені стрічки.":"Внутрішня вивіска: лише звичайні стрічки."}</div>${chips()}`)+(cols.length?cols.map((c,i)=>`<div class="mr"><div style="min-width:0">${cols.length>1?`<div class="mut" style="font-size:12px;font-weight:700;margin-bottom:4px">Колір ${i+1}</div>`:""}<div style="display:flex;align-items:center;gap:6px;min-width:0;margin-top:4px">${dotOf(S.mats.find(m=>m.id===c.mid))}<select data-ci="${i}"${W?" disabled":""} aria-label="Стрічка зі складу" style="flex:1;min-width:0">${c.mid&&S.mats.some(m=>m.id===c.mid)?"":'<option value="" selected>— оберіть стрічку зі складу —</option>'}${grp(c)}</select></div></div><input type="number" min="0" step="any" data-cc="${i}" value="${c.cm||""}" placeholder="см" aria-label="Довжина цієї стрічки, см"${W?" disabled":""}><span class="mut">${c.cm?"см неону":""}</span>${W?"<span></span>":`<button class="x" data-a="cdel" data-i="${i}" aria-label="Прибрати стрічку">×</button>`}</div>`).join(""):`<div class="mut" style="margin-bottom:8px">${D.o.color?"Старий запис кольору: "+esc(D.o.color)+". Оберіть стрічку зі складу.":"Оберіть стрічку зі складу."}</div>`);
  updPw()}
 function mrows(){
  const el=$("#mrows");if(!el||!D||!D.o)return;const o=D.o,lock=o.wo;
@@ -1892,12 +1894,12 @@ document.addEventListener("click",e=>{
   else{(D.o.wl||[]).forEach(r=>{const m=S.mats.find(x=>x.id===r.mid);if(!m)return;m.qty=Math.round((m.qty+r.q)*100)/100;S.log.push({id:uid(),mid:m.id,d:today(),q:r.q,ord:D.o.id,cm:"Повернено на склад із замовлення"})});D.o.wo=false;D.o.wl=[]}
   if(D.isNew){S.orders.push(D.o);D.isNew=false}else S.orders=S.orders.map(x=>x.id===D.o.id?D.o:x);
   D.o=cp(D.o);editor();$("#womsg").textContent=D.o.wo?"Матеріали списано зі складу.":"Матеріали повернуто на склад."}
- else if(a==="crow"){const L=ledList();if(!L.length){$("#crows").innerHTML='<div class="bad" style="margin-bottom:8px">На складі немає LED-стрічок. Додайте їх на вкладці «Склад».</div>';return}const used=D.o.cols.reduce((a,c)=>a+num(c.cm),0),rest=Math.max(0,Math.round(num(D.o.len)-used));D.o.cols.push({mid:"",cm:rest||0});crows();return}
+ else if(a==="crow"){const L=ledList(D.o.kind==="out"?"out":"in");if(!L.length){$("#crows").innerHTML='<div class="bad" style="margin-bottom:8px">На складі немає LED-стрічок. Додайте їх на вкладці «Склад».</div>';return}const used=D.o.cols.reduce((a,c)=>a+num(c.cm),0),rest=Math.max(0,Math.round(num(D.o.len)-used));D.o.cols.push({mid:"",cm:rest||0});crows();return}
  else if(a==="ctg"){const tk=t.dataset.tk,O=D.o,mt=c=>{const m=S.mats.find(x=>x.id===c.mid);return m&&m.tk},has=O.cols.filter(c=>mt(c)===tk);
-  if(has.length){O.cols=O.cols.filter(c=>mt(c)!==tk)}else{const m=ledFor(tk,O.step,O.volt);if(!m)return;const e=O.cols.find(c=>!c.mid);if(e){e.mid=m.id;e.auto=1}else O.cols.push({mid:m.id,cm:0,auto:1});specOf(O)}
+  if(has.length){O.cols=O.cols.filter(c=>mt(c)!==tk)}else{const m=ledFor(tk,O.step,O.volt,O.kind==="out"?"out":"in");if(!m)return;const e=O.cols.find(c=>!c.mid);if(e){e.mid=m.id;e.auto=1}else O.cols.push({mid:m.id,cm:0,auto:1});specOf(O)}
   const len=num(O.len),au=O.cols.filter(c=>c.auto),man=O.cols.filter(c=>!c.auto).reduce((a,c)=>a+num(c.cm),0);if(len>0&&au.length){const each=Math.max(0,Math.round((len-man)/au.length));au.forEach(c=>c.cm=each)}
   crows();return}
- else if(a==="ctk"){const i=+t.dataset.i,c=D.o.cols[i],cur=S.mats.find(x=>x.id===c.mid);if(!cur||cur.tk!==t.dataset.tk){const same=cur&&ledList().find(x=>x.tk===t.dataset.tk&&x.vt===cur.vt&&x.stp===cur.stp),m=same||ledFor(t.dataset.tk,D.o.step,D.o.volt);if(m){c.mid=m.id;specOf(D.o);crows()}}return}
+ else if(a==="ctk"){const i=+t.dataset.i,c=D.o.cols[i],cur=S.mats.find(x=>x.id===c.mid);if(!cur||cur.tk!==t.dataset.tk){const same=cur&&ledList(D.o.kind==="out"?"out":"in").find(x=>x.tk===t.dataset.tk&&x.vt===cur.vt&&x.stp===cur.stp),m=same||ledFor(t.dataset.tk,D.o.step,D.o.volt,D.o.kind==="out"?"out":"in");if(m){c.mid=m.id;specOf(D.o);crows()}}return}
  else if(a==="cdel"){D.o.cols.splice(+t.dataset.i,1);crows();return}
  else if(a==="oset"){optSheet();return}
  else if(a==="octog"){optCollect();const c=S.opts[+t.dataset.i];ocCol.has(c.id)?ocCol.delete(c.id):ocCol.add(c.id);optSheet();return}
@@ -2147,7 +2149,7 @@ document.addEventListener("change",e=>{
  else if(t.dataset.opt){const s=new Set(D.o.opts||[]);t.checked?s.add(t.dataset.opt):s.delete(t.dataset.opt);D.o.opts=[...s];const qi=document.querySelector('[data-oq="'+t.dataset.opt+'"]');if(qi){qi.hidden=!t.checked;if(t.checked){qi.focus();qi.select()}}refreshOpt()}
  else if(t.dataset.oq!==undefined){D.o.oq=D.o.oq||{};D.o.oq[t.dataset.oq]=num(t.value)>0?num(t.value):1;refreshOpt()}
  else if(t.id==="ox"){readForm()}
- else if(t.dataset.kind!==undefined){if(!t.checked){t.checked=true;return}D.o.kind=t.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>{if(x!==t)x.checked=false});const ee=$("#e-e");if(ee)D.o.e=num(ee.value);D.o.asm=Math.round(num(D.o.e)*rateAsm(D.o)*100)/100;calc()}
+ else if(t.dataset.kind!==undefined){if(!t.checked){t.checked=true;return}D.o.kind=t.dataset.kind;document.querySelectorAll("[data-kind]").forEach(x=>{if(x!==t)x.checked=false});kindCols(D.o);crows();const ee=$("#e-e");if(ee)D.o.e=num(ee.value);D.o.asm=Math.round(num(D.o.e)*rateAsm(D.o)*100)/100;calc()}
  else if(t.dataset.dv!==undefined){const k=t.dataset.dv;if(D.o.dv&&(k==="type"||k==="carrier"||k==="country"))D.o.dv[k]=t.value;dvVis();if(k==="city")npPickCity(t.value);else if(k==="type"||k==="carrier"){if(D.o.dv){D.o.dv.pointRef=""}npWh()}}
  else if(t.id==="dvcsel"){if(t.value)npPickCity(t.value)}
  else if(t.id==="np-city"){npSenderPick(t.value)}
