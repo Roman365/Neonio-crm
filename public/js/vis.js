@@ -69,23 +69,24 @@ function rdp(P,e){if(P.length<3)return P;var keep=new Uint8Array(P.length),st=[[
   if(mx>e){keep[mi]=1;st.push([a,mi],[mi,b])}}
  var o=[];for(i=0;i<P.length;i++)if(keep[i])o.push(P[i]);return o}
 function skelPaths(a,w,h,area){ // -> {paths:[[x,y,...]],len,T} у пікселях растру
- var N=w*h,nb=new Uint8Array(N),i,x,y,d,dx,dy,cnt=0,D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ var N=w*h,nb=new Uint8Array(N),i,x,y,d,cnt=0,D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ function adj(p,q){var dx=Math.abs(p%w-q%w),dy=Math.abs(((p/w)|0)-((q/w)|0));return dx<=1&&dy<=1&&(dx||dy)}
+ // прибираємо «зайві» кутові пікселі сходинок (сусіди самі суміжні)
+ for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;if(!a[i])continue;var ns=[];for(d=0;d<8;d++){var q=i+D[d][1]*w+D[d][0];if(a[q])ns.push(q)}if(ns.length===2&&adj(ns[0],ns[1]))a[i]=0}
  for(y=1;y<h-1;y++)for(x=1;x<w-1;x++){i=y*w+x;if(!a[i])continue;cnt++;var c=0;for(d=0;d<8;d++)if(a[i+D[d][1]*w+D[d][0]])c++;nb[i]=c}
  if(!cnt)return{paths:[],len:0,T:1};
- var T=Math.max(2,area/cnt),seen=new Uint8Array(N),edges=[],ek={};
+ var T=Math.max(2,area/cnt),edges=[],used={};
  function nbrs(p){var r=[],q;for(var d=0;d<8;d++){q=p+D[d][1]*w+D[d][0];if(a[q])r.push(q)}return r}
- function walk(s,f){var path=[s],prev=s,cur=f,m;
-  while(true){path.push(cur);if(nb[cur]!==2){break}seen[cur]=1;var ns=nbrs(cur).filter(function(q){return q!==prev});
-   if(!ns.length)break;
-   // віддаємо перевагу не діагональним кроком, якщо є вибір, і не повертаємось у вже пройдені
-   m=ns.filter(function(q){return !seen[q]||nb[q]!==2});if(!m.length)break;prev=cur;cur=m[0];if(cur===s)break}
+ var pk=function(p,q){return p<q?p*N+q:q*N+p};
+ function walk(s0,f){var path=[s0,f],cur=f,prev=s0;used[pk(s0,f)]=1;
+  while(nb[cur]===2){var nx=-1,L=nbrs(cur);for(var j=0;j<L.length;j++){if(L[j]!==prev&&!used[pk(cur,L[j])]){nx=L[j];break}}if(nx<0)break;used[pk(cur,nx)]=1;path.push(nx);prev=cur;cur=nx}
   return path}
- for(i=0;i<N;i++){if(!a[i]||nb[i]===2)continue;
-  nbrs(i).forEach(function(f){var key=i<f?i+"_"+f:f+"_"+i;if(nb[f]!==2){if(ek[key])return;ek[key]=1;edges.push([i,f]);return}if(seen[f])return;seen[f]=1;var pth=walk(i,f);edges.push(pth)})}
- for(i=0;i<N;i++){if(a[i]&&nb[i]===2&&!seen[i]){var ring=[i];seen[i]=1;var cur=i,nx;while(true){nx=nbrs(cur).filter(function(q){return !seen[q]&&nb[q]===2})[0];if(nx===undefined)break;ring.push(nx);seen[nx]=1;cur=nx}ring.push(i);edges.push(ring)}}
+ for(i=0;i<N;i++){if(!a[i])continue;if(nb[i]===0){edges.push([i]);continue}if(nb[i]===2)continue;
+  nbrs(i).forEach(function(f){if(!used[pk(i,f)])edges.push(walk(i,f))})}
+ for(i=0;i<N;i++){if(!a[i]||nb[i]!==2)continue;nbrs(i).forEach(function(f){if(!used[pk(i,f)])edges.push(walk(i,f))})}
  // гілки-«шпори»: коротка гілка від кінцівки до розвилки
  var deg={};edges.forEach(function(e){var s=e[0],t=e[e.length-1];deg[s]=(deg[s]||0)+1;deg[t]=(deg[t]||0)+1});
- var thr=T*1.1;edges=edges.filter(function(e){var s=e[0],t=e[e.length-1];if(s===t)return true;var l=e.length;if(l<thr&&((nb[s]===1&&nb[t]>2)||(nb[t]===1&&nb[s]>2)))return false;return true});
+ var thr=T*.5;edges=edges.filter(function(e){var s=e[0],t=e[e.length-1];if(s===t)return true;var l=e.length;if(l<thr&&((nb[s]===1&&nb[t]>2)||(nb[t]===1&&nb[s]>2)))return false;return true});
  var paths=[],len=0;
  edges.forEach(function(e){var P=e.map(function(p){var xx=p%w,yy=(p-xx)/w;return[xx+.5,yy+.5]});
   for(var it=0;it<3;it++){var Q=P.map(function(q,j){if(j===0||j===P.length-1||P.length<5)return q;var j0=Math.max(0,j-2),j1=Math.min(P.length-1,j+2),sx=0,sy=0,c=0;for(var u=j0;u<=j1;u++){sx+=P[u][0];sy+=P[u][1];c++}return[sx/c,sy/c]});P=Q}
@@ -94,7 +95,7 @@ function skelPaths(a,w,h,area){ // -> {paths:[[x,y,...]],len,T} у піксел�
    if(nb[t]===1){var r0=P[P.length-1],r1=P[Math.max(0,P.length-6)],ex=r0[0]-r1[0],ey=r0[1]-r1[1],M=Math.hypot(ex,ey)||1;P.push([r0[0]+ex/M*ext,r0[1]+ey/M*ext])}}
   for(var u=1;u<P.length;u++)len+=Math.hypot(P[u][0]-P[u-1][0],P[u][1]-P[u-1][1]);
   P=rdp(P,.6);var fl=[];for(u=0;u<P.length;u++)fl.push(P[u][0],P[u][1]);
-  if(P.length>1)paths.push(fl)});
+  if(P.length>1)paths.push(fl);else if(P.length===1)paths.push([P[0][0]-.6,P[0][1],P[0][0]+.6,P[0][1]])});
  return{paths:paths,len:len,T:T}}
 function skelOfMask(cv,SCtarget){var w=cv.width+2,h=cv.height+2,im=cv.getContext("2d",{willReadFrequently:true}).getImageData(0,0,cv.width,cv.height).data,a=new Uint8Array(w*h),x,y,ar=0;
  for(y=0;y<cv.height;y++)for(x=0;x<cv.width;x++)if(im[(y*cv.width+x)*4+3]>127){a[(y+1)*w+x+1]=1;ar++}
@@ -183,7 +184,9 @@ function opts(){return{mode:S.mode,text:S.text||" ",ci:S.ci,fi:S.fi,w:Math.max(1
 var last=null,t0=performance.now(),run=true,recording=false;
 function frame(){if(run){last=draw(cx,opts(),(performance.now()-t0)/1000);upd(last)}
  if(S.anim==="none"&&!recording){run=false}else{requestAnimationFrame(frame)}}
-function redraw(){run=true;requestAnimationFrame(frame)}
+var lastFK="";
+function redraw(){run=true;requestAnimationFrame(frame);
+ if(document.fonts&&document.fonts.load&&S.mode==="text"){var fk=S.fi+"|"+S.text;if(fk!==lastFK){lastFK=fk;document.fonts.load(fontStr(FONTS[S.fi],40),S.text||"Аа").then(function(fs){if(fs&&fs.length&&lastFK===fk){SKC={};MC={};run=true;requestAnimationFrame(frame)}}).catch(function(){})}}}
 function nf(x){return x.toLocaleString("uk-UA")}
 function m1(x){return(Math.round(x*10)/10).toLocaleString("uk-UA",{minimumFractionDigits:1,maximumFractionDigits:1})}
 var cur="",curSize="";
