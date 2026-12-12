@@ -114,6 +114,10 @@ td select{width:auto;padding:4px 6px;font-size:13px}
 main.wide{max-width:none}
 .cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;white-space:normal;word-break:break-word;line-height:1.4}
 table.shop{width:100%;table-layout:auto}
+.fnt-box{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--fr,10),auto);gap:6px 28px;background:#000;border-radius:12px;padding:20px 24px}
+.fnt-i{display:flex;gap:14px;align-items:flex-start;padding:8px 0;min-width:0}.fnt-n{color:#3ddc6a;font:700 22px/1.2 system-ui,sans-serif;min-width:30px}
+.fnt-s{line-height:1.15;overflow-wrap:anywhere}.fnt-m{color:#777;font:12px system-ui,sans-serif;margin-top:2px}
+@media(max-width:760px){.fnt-box{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none;padding:12px}}
 table.shop td,table.shop th{padding-left:8px;padding-right:8px}
 table.shop td{vertical-align:middle;overflow-wrap:anywhere}
 table.shop .sm{min-width:0;max-width:none}
@@ -829,7 +833,7 @@ const btUpd=()=>{const r=$("#bt-rows");if(r)r.innerHTML=btRows();const br=$("#bt
 const btAdd=id=>{if(BT&&!BT.rows.some(r=>r.mid===id))BT.rows.push({mid:id,q:""})};
 document.addEventListener("input",e=>{const t=e.target;if(!BT||!t)return;if(t.id==="bt-s"){$("#bt-res").innerHTML=btRes(t.value);const b=$("#bt-br");if(b)b.style.display=t.value.trim()?"none":""}else if(t.dataset&&t.dataset.bq!==undefined){BT.rows[+t.dataset.bq].q=t.value;btTot()}else if(t.dataset&&t.dataset.bp!==undefined){BT.rows[+t.dataset.bp].p=t.value;btTot()}});
 document.addEventListener("keydown",e=>{if(BT&&e.target.id==="bt-s"&&e.key==="Enter"){e.preventDefault();const f=(btRes(e.target.value).match(/data-id="([^"]+)"/)||[])[1];if(f){btAdd(f);e.target.value="";$("#bt-res").innerHTML="";const bb=$("#bt-br");if(bb)bb.style.display="";btUpd();const q=[...document.querySelectorAll("[data-bq]")].pop();if(q)q.focus()}}});
-document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ph&&t.files&&t.files[0]){phSet(t.dataset.id,t.dataset.ph,t.files[0]);t.value="";return}if(BT&&t.id==="bt-cat"&&t.value){S.mats.filter(m=>(m.cat||"Інше")===t.value).forEach(m=>btAdd(m.id));t.value="";btUpd()}});
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="fnt-file"&&t.files&&t.files.length){const fl=[...t.files];t.value="";fnUpload(fl);return}if(t&&t.dataset&&t.dataset.ph&&t.files&&t.files[0]){phSet(t.dataset.id,t.dataset.ph,t.files[0]);t.value="";return}if(BT&&t.id==="bt-cat"&&t.value){S.mats.filter(m=>(m.cat||"Інше")===t.value).forEach(m=>btAdd(m.id));t.value="";btUpd()}});
 function woSheet(){const L=[...msel].map(id=>S.mats.find(m=>m.id===id)).filter(Boolean);if(!L.length)return;openOv(`<div class="sheet" role="dialog" aria-label="Списання матеріалів"><h1>Списання: ${L.length} поз.</h1><div class="fg"><label class="w">Замовлення<select id="wo-o"><option value="">—</option>${S.orders.slice().sort((a,b)=>(b.od||"").localeCompare(a.od||"")).map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join("")}</select></label></div><div id="wo-rows">${L.map(m=>`<div class="mr" style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center;margin-bottom:8px"><span>${esc(m.name)}<span class="mut" style="display:block;font-size:12px">залишок ${m.qty} ${esc(m.unit)}</span></span><input type="number" min="0" step="any" data-wq="${m.id}" placeholder="${esc(m.unit)}" aria-label="Кількість: ${esc(m.name)}"></div>`).join("")}</div><div class="fg"><label class="w">Коментар<input id="wo-c"></label></div><div id="wo-msg" class="bad" role="status"></div><div class="acts"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="mwosave">Списати</button></div></div>`)}
 function matMov(id,dir){movSheet(S.mats.find(x=>x.id===id),dir)}
 const FILLK=m=>{const c=m.cat||"",n=m.name||"";if(m.led||(m.unit==="м"&&/стрічк/i.test(c+" "+n)&&!/розсіювач/i.test(c)))return["str",50];if(num(m.pw)>0||(/блок живлення/i.test(n)&&!/дріт|корпус/i.test(n)))return["psu",10];if(/тримач|дюбел|заглушк|комплекти тросів|липучк|металевий трос|підставк/i.test(c))return["mnt",20];return null};
@@ -1758,7 +1762,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.id&&!t.dataset
  else if(t.dataset&&t.dataset.ps){const [i,k]=t.dataset.ps.split("|");if(window.__spSzs&&window.__spSzs[+i])window.__spSzs[+i][k]=k==="price"?num(t.value)||"":t.value}
  else if(t.dataset&&t.dataset.scn){const c=sCats().find(x=>x.id===t.dataset.scn);if(c&&t.value.trim()){c.name=t.value.trim();SHOP.meta=SHOP.meta||{};SHOP.meta.cats=sCats();sMetaPub()}}
  else if(t.dataset&&t.dataset.ssn){const [ci,si]=t.dataset.ssn.split("|"),c=sCats().find(x=>x.id===ci),sb=c&&c.subs.find(x=>x.id===si);if(sb&&t.value.trim()){sb.name=t.value.trim();SHOP.meta=SHOP.meta||{};SHOP.meta.cats=sCats();sMetaPub()}}});
-document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="stp-q"){STP.q=t.value;const l=$("#stp-list");if(l)l.innerHTML=stPickList();return}if(t&&t.id==="st-q"){stQ=t.value;const p=t.selectionStart;render();const n=$("#st-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&(t.id==="fnt-t"||t.id==="fnt-z")){if(t.id==="fnt-t")FNT.text=t.value;else{FNT.size=+t.value;const lb=t.parentNode.firstChild;if(lb&&lb.nodeType===3)lb.textContent="Розмір "+FNT.size+"px"}document.querySelectorAll("#fnt-box .fnt-s").forEach(x=>{x.style.fontSize=FNT.size+"px";x.textContent=(FNT.up?FNT.text.toUpperCase():FNT.text)||"\u00a0"});return}if(t&&t.id==="stp-q"){STP.q=t.value;const l=$("#stp-list");if(l)l.innerHTML=stPickList();return}if(t&&t.id==="st-q"){stQ=t.value;const p=t.selectionStart;render();const n=$("#st-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
 
 function editor(){
  const o=D&&D.o,ov=$("#ov");
@@ -1838,6 +1842,13 @@ document.addEventListener("click",e=>{
  else if(a==="lgpg"){lgpg=+t.dataset.p||1;$("#lgbody").innerHTML=lgBody();labelize();const d=$("#lgd");if(d)d.scrollIntoView({block:"start"});return}
  else if(a==="lgx"){(async()=>{const L=lgList(),head=["Дата","Матеріал","Артикул","Категорія","Кількість","Од.","Замовлення","Коментар"],rows=L.map(l=>{const m=S.mats.find(x=>x.id===l.mid)||{};return[l.d,m.name||"",m.art||"",m.cat||"",l.q,m.unit||"",lgNm(l.ord)==="—"?"":lgNm(l.ord),l.cm||""]});const r=await saveFile("zhurnal-"+dstamp()+".xlsx",xlsxBlob("Журнал",head,rows,[12,46,18,26,12,8,30,40]));const e=$("#lgbody");if(e&&!r.ok)e.insertAdjacentHTML("afterbegin",'<div class="bad">'+esc(r.msg||"Не вдалося зберегти")+"</div>")})();return}
  else if(a==="ctab"){ctab=t.dataset.v}
+ else if(a==="fntset"){FNT.msg="";fnSheet();return}
+ else if(a==="fntadd"){fnAddGoogle(($("#fnt-g")||{}).value);return}
+ else if(a==="fntol"){fnMut(L=>{const f=L.find(x=>x.id===id);if(f)f.ol=f.ol?0:1});return}
+ else if(a==="fnton"){fnMut(L=>{const f=L.find(x=>x.id===id);if(f)f.on=f.on===0?1:0});return}
+ else if(a==="fntmv"){const d=+t.dataset.v;fnMut(L=>{const i=L.findIndex(x=>x.id===id),j=i+d;if(i<0||j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]});return}
+ else if(a==="fntdel"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Видалити?";return}const f=fnList().find(x=>x.id===id);fnMut(L=>{const i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1)});if(f&&f.src==="u"){idbDel("fnt:"+id);try{if(DBH&&SYNC==="on")DBH.doc("img/fnt_"+id).delete()}catch(e){}}return}
+ else if(a==="fntreset"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Підтвердити скидання";return}S.fonts=undefined;delete S.fonts;save();fnGoogle();FNT.msg="Повернуто початковий набір.";fnSheet();const b=$("#fnt-box");if(b){b.style.setProperty("--fr",Math.max(1,Math.ceil(fnList().filter(f=>f.on!==0).length/2)));b.innerHTML=fnList().filter(f=>f.on!==0).map((f,i)=>fnSample({n:i+1,f})).join("")};return}
  else if(a==="qsel"){qsC().sel[t.dataset.g]=id;save()}
  else if(a==="qclear"){qbox().qs={};qSvgNote="";qSvgUrl="";save()}
  else if(a==="qsvgbg"){qSvgBg=qSvgBg==="d"?"l":"d"}
@@ -2283,6 +2294,35 @@ let:{n:"3D літери",mk:180,psu:0,rows:[
  ex:{q:{sheet:"2",bulb:"62"},p:{sheet:"3800",bulb:"40.32"}}}
 };
 let ctab="quick";
+// ---------- Калькулятор → Шрифти
+const FNT_DEF=[["Open Sans"],["Underdog"],["Jura"],["Comfortaa"],["Ruslan Display"],["Pattaya"],["Russo One",1],["Jura",1,"Jura (контур)"],["Rubik Mono One",1],["Oswald",1,"Oswald (контур)"],["Bad Script"],["Caveat Brush"],["Marck Script"],["Caveat"],["Neucha"],["Kurale"],["Pangolin"],["Play"],["Pacifico"],["Lobster"]];
+let FNT={text:"MRIYA DANCE FEST",size:44,up:false,msg:""};const FNTD={};
+const fnList=()=>S.fonts&&S.fonts.length?S.fonts:FNT_DEF.map((x,i)=>({id:"d"+(i+1),name:x[2]||x[0],fam:x[0],src:"g",ol:x[1]?1:0,on:1}));
+const fnCss=f=>f.src==="u"?"Fnt_"+f.id:f.fam,fnLoaded={};
+function fnGoogle(){const fams=[...new Set(fnList().filter(f=>f.src==="g"&&f.on!==0).map(f=>f.fam))];if(!fams.length)return;const href="https://fonts.googleapis.com/css2?"+fams.map(x=>"family="+encodeURIComponent(x).replace(/%20/g,"+")).join("&")+"&display=swap";let l=document.getElementById("fnt-gf");if(!l){l=document.createElement("link");l.id="fnt-gf";l.rel="stylesheet";document.head.appendChild(l)}if(l.getAttribute("href")!==href)l.setAttribute("href",href)}
+const idbGet=async k=>{const db=await imgDB();if(!db)return null;return new Promise(r=>{try{const q=db.transaction("i").objectStore("i").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})};
+async function fnReg(f,data){try{const ff=new FontFace("Fnt_"+f.id,"url("+data+")");await ff.load();document.fonts.add(ff);fnLoaded[f.id]=1;return true}catch(e){return false}}
+async function fnEnsure(){fnGoogle();let ch=false;for(const f of fnList().filter(x=>x.src==="u"&&!fnLoaded[x.id])){let d=FNTD[f.id]||await idbGet("fnt:"+f.id);if(!d&&DBH){try{const r=await DBH.doc("img/fnt_"+f.id).get(),v=r&&(typeof r.data==="function"?r.data():r);if(v&&v.d){d=v.d;idbPut("fnt:"+f.id,d)}}catch(e){}}if(d){FNTD[f.id]=d;if(await fnReg(f,d))ch=true}}if(ch&&view==="calc"&&ctab==="fonts")render()}
+function fnSample(f){const st=f.ol?"color:transparent;-webkit-text-stroke:1.4px #fff;":"color:#fff;";return`<div class="fnt-i"><span class="fnt-n">${f.n}</span><div><div class="fnt-s" style="font-family:'${esc(fnCss(f.f))}',sans-serif;font-size:${FNT.size}px;${st}">${esc(FNT.up?FNT.text.toUpperCase():FNT.text)||"&nbsp;"}</div><div class="fnt-m">${esc(f.f.name)}${f.f.src==="u"?" · ваш файл":""}</div></div></div>`}
+function fontsPage(){const L=fnList().filter(f=>f.on!==0),tabs=calcTabs(),can=role!=="worker";setTimeout(fnEnsure,0);
+ return`<div class="top"><h1>Калькулятор</h1></div><div class="tools" style="margin-bottom:10px">${tabs}</div>
+ <div class="card" style="margin-bottom:12px"><div class="tools" style="align-items:flex-end;gap:12px"><label style="flex:1;min-width:240px">Текст для перегляду<input id="fnt-t" value="${esc(FNT.text)}" placeholder="Введіть напис" aria-label="Текст для перегляду шрифтів" maxlength="80"></label><label>Розмір ${FNT.size}px<input id="fnt-z" type="range" min="20" max="90" value="${FNT.size}" style="width:150px"></label><label style="flex-direction:row;display:flex;gap:6px;align-items:center"><input id="fnt-up" type="checkbox"${FNT.up?" checked":""}> УСІ ВЕЛИКІ</label>${can?'<button class="btn g" data-a="fntset">⚙ Налаштування шрифтів</button>':""}</div></div>
+ <div class="fnt-box" id="fnt-box" style="--fr:${Math.max(1,Math.ceil(L.length/2))}">${L.length?L.map((f,i)=>fnSample({n:i+1,f})).join(""):'<p class="mut" style="color:#bbb">Немає шрифтів. Відкрийте «Налаштування шрифтів» і додайте.</p>'}</div>
+ <p class="mut" style="margin-top:8px">Шрифти Google завантажуються з інтернету. Власні файли (.ttf, .otf, .woff, .woff2) додаються в налаштуваннях і зберігаються для всіх пристроїв.</p>`}
+function fnSheet(){const L=fnList();openOv(`<div class="sheet ord xl" role="dialog" aria-label="Налаштування шрифтів"><h1>Налаштування шрифтів</h1>${FNT.msg?`<div class="card" role="status" style="margin-bottom:8px">${esc(FNT.msg)}</div>`:""}
+ <div class="card" style="margin-bottom:10px"><b>Завантажити файл шрифту</b><div class="mut" style="margin:4px 0 8px">.ttf, .otf, .woff, .woff2, до 700 КБ. Назва береться з імені файлу.</div><input type="file" id="fnt-file" accept=".ttf,.otf,.woff,.woff2,font/*" multiple></div>
+ <div class="card" style="margin-bottom:10px"><b>Додати шрифт Google Fonts</b><div class="mut" style="margin:4px 0 8px">Точна назва сімейства, наприклад «Marck Script». Потрібна кирилиця.</div><div class="tools"><input id="fnt-g" placeholder="Назва шрифту" style="max-width:260px"><button class="btn" data-a="fntadd">Додати</button></div></div>
+ <div class="scroll"><table style="min-width:560px"><tr><th>№</th><th>Шрифт</th><th>Джерело</th><th>Контур</th><th>Показувати</th><th></th></tr>${L.map((f,i)=>`<tr><td>${i+1}</td><td style="font-family:'${esc(fnCss(f))}',sans-serif;font-size:18px">${esc(f.name)}</td><td class="mut">${f.src==="u"?"файл":"Google"}</td><td><input type="checkbox" data-a="fntol" data-id="${f.id}"${f.ol?" checked":""} aria-label="Контур"></td><td><input type="checkbox" data-a="fnton" data-id="${f.id}"${f.on!==0?" checked":""} aria-label="Показувати"></td><td style="white-space:nowrap"><button class="chip" data-a="fntmv" data-id="${f.id}" data-v="-1" aria-label="Вгору">↑</button><button class="chip" data-a="fntmv" data-id="${f.id}" data-v="1" aria-label="Вниз">↓</button><button class="chip" data-a="fntdel" data-id="${f.id}" aria-label="Видалити">✕</button></td></tr>`).join("")}</table></div>
+ <div class="acts"><button class="btn g" data-a="fntreset">Скинути до початкового набору</button><button class="btn" data-a="close">Готово</button></div></div>`)}
+function fnMut(fn){if(!S.fonts||!S.fonts.length)S.fonts=fnList().map(x=>({...x}));fn(S.fonts);save();fnGoogle();FNT.msg="";fnSheet();if(view==="calc"&&ctab==="fonts"){const b=$("#fnt-box");if(b){const L=fnList().filter(f=>f.on!==0);b.style.setProperty("--fr",Math.max(1,Math.ceil(L.length/2)));b.innerHTML=L.map((f,i)=>fnSample({n:i+1,f})).join("")}}}
+async function fnUpload(files){const add=[];FNT.msg="";for(const file of files){if(file.size>716800){FNT.msg="Файл «"+file.name+"» завеликий (понад 700 КБ).";continue}
+  const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(file)});if(!data)continue;const f={id:uid(),name:file.name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," "),fam:"",src:"u",ol:0,on:1};
+  if(!(await fnReg(f,data))){FNT.msg="Не вдалося прочитати шрифт «"+file.name+"».";continue}FNTD[f.id]=data;idbPut("fnt:"+f.id,data);try{if(DBH&&SYNC==="on")await put(()=>DBH.doc("img/fnt_"+f.id).set({d:data,ts:Date.now()}))}catch(e){FNT.msg="Шрифт додано лише на цьому пристрої: не вдалося зберегти в хмару."}add.push(f)}
+ if(add.length){fnMut(L=>{L.push(...add)});if(!FNT.msg)FNT.msg="Додано шрифтів: "+add.length+"."}else fnSheet()}
+async function fnAddGoogle(name){name=String(name||"").trim();if(!name)return;if(fnList().some(f=>f.src==="g"&&f.fam.toLowerCase()===name.toLowerCase())){FNT.msg="Цей шрифт уже є в списку.";fnSheet();return}
+ FNT.msg="Перевіряю шрифт…";fnSheet();const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+encodeURIComponent(name).replace(/%20/g,"+")+"&display=swap";let ok=false;try{await new Promise((res,rej)=>{l.onload=res;l.onerror=rej;document.head.appendChild(l);setTimeout(rej,6000)});await document.fonts.load("20px '"+name+"'","АБВабв");ok=document.fonts.check("20px '"+name+"'","АБВабв")}catch(e){}l.remove();
+ if(!ok){FNT.msg="Шрифт «"+name+"» не знайдено в Google Fonts або в ньому немає кирилиці.";fnSheet();return}fnMut(L=>{L.push({id:uid(),name,fam:name,src:"g",ol:0,on:1})});FNT.msg="Додано: "+name+"."}
+
 let qSvgNote="",qSvgUrl="",qSvgBg="l";
 function svgAnalyze(text){
  const doc=new DOMParser().parseFromString(text,"image/svg+xml"),root=doc.documentElement;
@@ -2325,7 +2365,7 @@ const qkMk=a=>a.map(n=>({id:uid(),name:n,color:"",items:[]}));
 const QTABS=[["quick","Неон на підложці"],["k2","Контражурні вивіски"],["k3","Лайтбокс"],["k4","3D літери"]];
 const isQT=k=>QTABS.some(x=>x[0]===k);
 const qbox=()=>{if(!isQT(ctab)||ctab==="quick")return S;S.qx=S.qx||{};if(!S.qx[ctab]){S.qx[ctab]={};if(S.qk)S.qx[ctab].qk=JSON.parse(JSON.stringify(S.qk))}return S.qx[ctab]};
-const calcTabs=()=>QTABS.map(x=>`<button class="chip" data-a="ctab" data-v="${x[0]}" aria-pressed="${ctab===x[0]}">${esc(x[1])}</button>`).join("")+(role==="owner"?'<button class="chip" data-a="vzset" title="Ціни для візуалізатора на сайті">🌐 Візуалізатор сайту</button>':"");
+const calcTabs=()=>QTABS.map(x=>`<button class="chip" data-a="ctab" data-v="${x[0]}" aria-pressed="${ctab===x[0]}">${esc(x[1])}</button>`).join("")+`<button class="chip" data-a="ctab" data-v="fonts" aria-pressed="${ctab==="fonts"}">Шрифти</button>`+(role==="owner"?'<button class="chip" data-a="vzset" title="Ціни для візуалізатора на сайті">🌐 Візуалізатор сайту</button>':"");
 const VZD={pm:985,fix:1736,pa:0,pc:0,pd:0,sh:1,min:2200,sp:20,area:2.98};
 const vzC=()=>({...VZD,...(S.vz||{})});
 const VZK=["fix","m","ln","m2","pm","cut","el"],vzZ=()=>({fix:0,m:0,ln:0,m2:0,pm:0,cut:0,el:0});
@@ -2506,7 +2546,7 @@ function calcSetSheet(){window.__ccCtx="c";
  openOv(`<div class="sheet ord" role="dialog" aria-label="Категорії матеріалів у калькуляторі"><h1 style="margin:0 0 4px">Категорії матеріалів у калькуляторі</h1><p class="mut" style="margin:0 0 10px;font-size:13px">Для кожного вибору матеріалу зі складу оберіть категорії, які показувати в списку. Якщо нічого не змінювати, показуються всі категорії. Уже вибраний матеріал залишається видимим.</p>
  ${Object.keys(CALCS).map(k=>`<details class="card" style="margin-bottom:10px;padding:10px 12px" data-ccd="c:${k}"${ccOpen.has("c:"+k)?" open":""}><summary style="cursor:pointer"><b>${esc(CALCS[k].n)}</b></summary><div style="margin-top:8px">${CALCS[k].rows.filter(r=>r.t!=="psu").map(r=>ccRowUI(k+"."+r.k,r.n)).join("")}${ccRowUI(k+".x","Додаткові матеріали зі складу")}</div></details>`).join("")}
  <div class="acts"><span></span><button class="btn" data-a="close">Готово</button></div></div>`)}
-function calcPage(){if(!isQT(ctab))ctab="quick";return quickPage();
+function calcPage(){if(ctab==="fonts")return fontsPage();if(!isQT(ctab))ctab="quick";return quickPage();
  const d=CALCS[ctab],c=csOf(ctab),R=ccalc(ctab);
  const tabs=`<button class="chip" data-a="ctab" data-v="quick" aria-pressed="false">Неон на підложці</button>`+Object.keys(CALCS).map(k=>`<button class="chip" data-a="ctab" data-v="${k}" aria-pressed="${ctab===k}">${esc(CALCS[k].n)}</button>`).join("");
  return`<div class="top"><h1>Калькулятор</h1></div><div class="tools">${tabs}</div>
