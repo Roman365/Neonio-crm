@@ -33,14 +33,14 @@ def head(title,desc,path):
 </head><body>
 <header class="hd"><div class="wrap hd-in">
 <a class="brand" href="/"><img src="/img/logo.png" alt="" width="40" height="40"><span>NEONIO</span></a>
-<nav class="nav" id="nav"><div class="dd"><button class="dd-b" type="button" aria-expanded="false">Послуги <i></i></button><div class="dd-m">{nav}</div></div><a href="/calculator">Калькулятор</a><a href="/vizualizator">Візуалізатор</a><a href="/about">Про нас</a><a href="/contact">Контакти</a></nav>
+<nav class="nav" id="nav"><div class="dd"><button class="dd-b" type="button" aria-expanded="false">Послуги <i></i></button><div class="dd-m">{nav}</div></div><a href="/calculator">Калькулятор</a><a href="/tovary">Товари</a><a href="/vizualizator">Візуалізатор</a><a href="/about">Про нас</a><a href="/contact">Контакти</a></nav>
 <div class="hd-r"><a class="hd-tel" href="tel:{PHONE}">{PHONE_TXT}</a><a class="so" href="https://t.me/neonio_ua" target="_blank" rel="noopener" aria-label="Telegram">{ic("tg")}</a><a class="so" href="viber://chat?number={PHONE}" aria-label="Viber">{ic("vb")}</a><button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false"><span></span><span></span><span></span></button></div>
 </div></header><main>'''
 def foot():
     sv="".join(f'<li><a href="/{p}">{t}</a></li>' for p,t in NAV)
     return f'''</main><footer class="ft"><div class="wrap ft-in">
 <div><a class="brand" href="/"><img src="/img/logo.png" alt="" width="40" height="40"><span>NEONIO</span></a><p class="mut">Неонові вивіски, лайтбокси, об’ємні літери, порізка та 3D-друк. Виготовляємо у Львові, доставляємо по всьому світу.</p></div>
-<div><h4>Послуги</h4><ul>{sv}<li><a href="/calculator">Калькулятор вартості</a></li><li><a href="/vizualizator">Візуалізатор вивіски</a></li></ul></div>
+<div><h4>Послуги</h4><ul>{sv}<li><a href="/calculator">Калькулятор вартості</a></li><li><a href="/vizualizator">Візуалізатор вивіски</a></li><li><a href="/tovary">Товари</a></li></ul></div>
 <div><h4>Контакти</h4><ul class="ct"><li>{ic("phone")}<a href="tel:{PHONE}">{PHONE_TXT}</a></li><li>{ic("ig")}<a href="https://instagram.com/neonio.ua" target="_blank" rel="noopener">@neonio.ua</a></li><li>{ic("tg")}<a href="https://t.me/neonio_ua" target="_blank" rel="noopener">@neonio_ua</a></li><li>{ic("vb")}<a href="viber://chat?number={PHONE}">Viber чат</a></li><li>{ic("pin")}<span>м. Львів</span></li></ul></div>
 </div><div class="wrap ft-b"><span>© <span id="yr">2026</span> Neonio</span></div></footer>
 <div class="fab"><a class="fb tg" href="https://t.me/neonio_ua" target="_blank" rel="noopener" aria-label="Написати в Telegram">{ic("tg")}</a><a class="fb vb" href="viber://chat?number={PHONE}" aria-label="Написати у Viber">{ic("vb")}</a><a class="fb ph" href="tel:{PHONE}" aria-label="Зателефонувати">{ic("phone")}</a></div>
@@ -160,7 +160,10 @@ VZ='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marc
 <div class="vzgrid" id="vzgrid" hidden><h2 class="h2" id="vzgt"></h2><div class="vzgi" id="vzgi"></div></div></div></section><script src="/js/vis.js" defer></script>'''
 page("vizualizator","Візуалізатор неонової вивіски онлайн — Neonio","Введіть текст, оберіть шрифт, колір неону, підкладку та анімацію і побачте свою вивіску до замовлення. Орієнтовна вартість одразу.",
  phero("Візуалізатор вивіски","Введіть свій текст, оберіть шрифт і колір неону та побачте, як вивіска світитиметься. Розмір і вартість рахуються одразу.")+VZ+form("Замовити за цією візуалізацією"))
-PGS=["index","calculator","vizualizator","services","neon_signs","acrylic_sings","acrylic_letters","lightbox","cnc","d_print","about","contact"]
+page("tovary","Товари — Neonio","Каталог товарів Neonio: готові вивіски, LED-стрічка, блоки живлення, диммери та комплектуючі. Категорії та підкатегорії, замовлення онлайн.",
+ phero("Товари","Каталог готових вивісок і комплектуючих.").replace('<h1>Товари</h1><p class="lead">Каталог готових вивісок і комплектуючих.</p>','<h1 id="shTitle">Товари</h1><p class="lead" id="shIntro">Каталог готових вивісок і комплектуючих.</p>')
+ +sec('<div id="shopRoot"><noscript>Для перегляду каталогу потрібен JavaScript.</noscript></div>')+'<script src="/js/shop.js" defer></script>'+form("Замовити або уточнити"))
+PGS=["index","calculator","vizualizator","tovary","services","neon_signs","acrylic_sings","acrylic_letters","lightbox","cnc","d_print","about","contact"]
 import datetime
 td=datetime.date.today().isoformat()
 open(f"{OUT}/sitemap.xml","w",encoding="utf8").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f'<url><loc>https://neonio.com.ua/{"" if n=="index" else n}</loc><lastmod>{td}</lastmod><priority>{"1.0" if n=="index" else "0.8"}</priority></url>\n' for n in PGS)+'</urlset>\n')
