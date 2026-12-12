@@ -133,20 +133,30 @@ page("calculator","Калькулятор неонової вивіски — Ne
  phero("Калькулятор неонової вивіски","Вкажіть розмір, і ми одразу покажемо орієнтовну вартість. Точну ціну та візуалізацію підготуємо безкоштовно після заявки.")+calc()+sec(h2("Від чого залежить ціна","Калькулятор дає орієнтир за розміром. Остаточна вартість залежить від таких факторів.")+f'<div class="g3">{fc}</div>')+sec('<div class="c rv"><a class="btn pk" href="/vizualizator">Спробувати візуалізатор вивіски</a></div>')+steps()+form("Отримати точний розрахунок"))
 VZ='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Pacifico&family=Lobster&family=Caveat&family=Bad+Script&family=Comfortaa:wght@700&family=Russo+One&family=Oswald:wght@700&family=Jura:wght@700&family=Rubik:wght@700&family=Montserrat+Alternates:wght@700&display=swap">
 <section class="sec"><div class="wrap"><div class="vz" id="vzroot"><div class="vz-st"><canvas id="vz" aria-label="Попередній перегляд вивіски"></canvas>
-<div class="vz-res" aria-live="polite"><span>Орієнтовна вартість для цього розміру</span><b id="vzp">—</b><small id="vzl" class="mut" style="display:block"></small></div>
-<div class="vz-acts"><button class="btn pk" type="button" id="vzorder">Замовити цю вивіску</button><button class="btn" type="button" id="vzdl">Зберегти зображення</button></div></div>
-<div class="vz-p"><h3>Ваш текст (кожен рядок окремо)</h3><textarea id="vzt" rows="3" maxlength="120">Твій неон</textarea>
+<p class="mut" style="font-size:13px;margin:10px 0 0">Перетягніть вивіску, щоб розмістити на фоні (подвійний клік повертає в центр). Візуалізація орієнтовна: реальна яскравість і відтінок залежать від неону й освітлення.</p><div class="vz-acts"><button class="btn" type="button" id="vzpos">Центрувати</button></div></div>
+<div class="vz-p"><div class="vbs vz-md" id="vzmd"></div>
+<div data-only="text"><h3>Ваш текст (кожен рядок окремо)</h3><textarea id="vzt" rows="3" maxlength="120">Твій неон</textarea></div>
+<div data-only="logo" hidden><h3>Логотип або ескіз</h3><button class="vz-wide vz-g" type="button" id="vzlogob">Завантажити зображення</button><p class="mut" style="font-size:12.5px;margin:8px 0 0">PNG або JPG. Фон прибирається автоматично, неон повторює форму зображення. Найкраще працюють прості контури й логотипи.</p><div class="vz-r" style="margin-top:8px"><span>Чутливість</span><input id="vzthr" type="range" min="10" max="120" value="60" aria-label="Чутливість до фону"></div><label class="vz-ck"><input id="vzinv" type="checkbox"> Інвертувати (обрати протилежну частину)</label></div>
 <h3>Колір неону</h3><div class="sws" id="vzc"></div>
-<h3>Шрифт</h3><div class="vbs" id="vzg"></div><div class="vbs" id="vzf" style="margin-top:8px"></div>
-<button class="vz-wide vz-y" type="button" id="vzall">Усі шрифти з вашим текстом</button>
+<div data-only="text"><h3>Шрифт</h3><div class="vbs" id="vzg"></div><div class="vbs" id="vzf" style="margin-top:8px"></div>
+<button class="vz-wide vz-y" type="button" id="vzall">Усі шрифти з вашим текстом</button></div>
 <h3>Ширина, см</h3><input id="vzh" type="number" min="10" max="300" value="60" inputmode="numeric">
-<h3>Вигин дугою</h3><input id="vzarc" type="range" min="-100" max="100" value="0" aria-label="Вигин дугою">
-<button class="vz-wide vz-g" type="button" id="vzcols">Варіанти у 10 кольорах</button>
+<div data-only="text"><h3>Вигин дугою</h3><input id="vzarc" type="range" min="-100" max="100" value="0" aria-label="Вигин дугою"></div>
+<button class="vz-wide vz-g" type="button" id="vzcols" data-only="text">Варіанти у 10 кольорах</button>
 <h3>Анімація</h3><div class="vbs" id="vza"></div>
 <h3>Підкладка акрилу</h3><div class="vbs" id="vzb"></div>
 <div class="vz-r" style="margin-top:10px"><span>Відступ: <b id="vzoffv"></b></span><input id="vzoff" type="range" min="2" max="30" value="8" aria-label="Відступ підкладки"></div>
 <div class="vbs" id="vzk" style="margin-top:10px"></div>
-<h3>Тло</h3><div class="vbs" id="vzbg"></div></div></div>
+<h3>Фон</h3><div class="vbs" id="vzbg"></div><button class="qlink2" type="button" id="vzphoto">Змінити своє фото</button>
+<div class="vbs" id="vzlt" style="margin-top:12px"></div>
+<div class="vz-r" style="margin-top:12px"><span>Розмір на фоні</span><input id="vzsc" type="range" min="20" max="100" value="65" aria-label="Розмір на фоні"></div>
+<div class="vz-r"><span>Темрява кімнати</span><input id="vzdk" type="range" min="0" max="100" value="40" aria-label="Темрява кімнати"></div>
+<div class="vz-r"><span>Світло на стіні</span><input id="vzgl" type="range" min="0" max="100" value="50" aria-label="Світло на стіні"></div>
+<label class="vz-ck"><input id="vzsz" type="checkbox" checked> Показувати розмір</label>
+<label class="vz-ck"><input id="vznm" type="checkbox"> Без підпису Neonio (для свого клієнта)</label>
+<div class="vz-acts"><button class="vz-wide vz-g" type="button" id="vzpng" style="margin:0">PNG</button><button class="vz-wide vz-g" type="button" id="vzvid" style="margin:0">Відео 6 с</button></div>
+<div class="vz-res" aria-live="polite"><h4>Готова вивіска під ключ</h4><b id="vzp">—</b><small id="vzpp" class="mut" style="display:block"></small><small id="vzl" class="mut" style="display:block"></small><small class="mut" style="display:block">ціна на картинку і відео не потрапляє</small></div>
+<button class="vz-wide vz-y" type="button" id="vzorder">Оформити замовлення →</button></div></div>
 <div class="vzgrid" id="vzgrid" hidden><h2 class="h2" id="vzgt"></h2><div class="vzgi" id="vzgi"></div></div></div></section><script src="/js/vis.js" defer></script>'''
 page("vizualizator","Візуалізатор неонової вивіски онлайн — Neonio","Введіть текст, оберіть шрифт, колір неону, підкладку та анімацію і побачте свою вивіску до замовлення. Орієнтовна вартість одразу.",
  phero("Візуалізатор вивіски","Введіть свій текст, оберіть шрифт і колір неону та побачте, як вивіска світитиметься. Розмір і вартість рахуються одразу.")+VZ+form("Замовити за цією візуалізацією"))

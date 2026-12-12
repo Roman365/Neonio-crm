@@ -181,3 +181,9 @@ a.cr:hover{border-color:var(--cy);transform:translateX(4px)}
 .gi{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer;color:var(--tx);font:inherit;text-align:center}
 .gi:hover{border-color:var(--pk)}.gi canvas{width:100%;height:auto;border-radius:10px;display:block}.gi span{display:block;font-size:13px;color:var(--mut);margin-top:6px}
 @media (max-width:900px){.vz{grid-template-columns:1fr}.vz-st{position:static}}
+
+.vz-md{margin-bottom:6px}.vz-md .vb{flex:1;text-align:center;padding:11px}
+.vz-ck{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:14.5px;color:var(--tx);cursor:pointer}.vz-ck input{width:20px;height:20px;accent-color:var(--pk)}
+.vz-res h4{margin:0 0 4px;font-size:15px;font-weight:600}.vz-acts .vz-wide{flex:1;margin:0}
+.qlink2{background:none;border:0;color:var(--cy);font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
+.vz-p [hidden]{display:none!important}
