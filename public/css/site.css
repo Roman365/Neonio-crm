@@ -239,3 +239,6 @@ a.cr:hover{border-color:var(--cy);transform:translateX(4px)}
 
 /* visualizer calc options */
 .vz-q{display:grid;gap:10px;margin:0 0 12px}.vz-q label{display:grid;gap:4px;font-size:13px;color:var(--mut,#9aa3b2)}.vz-q select{width:100%;padding:10px;border-radius:10px;background:#12141c;color:#fff;border:1px solid #2b2f3d;font:inherit}
+
+/* shop pagination */
+.sh-pgn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:22px 0 4px}.sh-pgn button{min-width:40px;height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--ln,#2b2f3d);background:transparent;color:inherit;font:inherit;cursor:pointer}.sh-pgn button:hover:not(:disabled){border-color:#e6007e}.sh-pgn button.on{background:#e6007e;border-color:#e6007e;color:#fff;font-weight:700}.sh-pgn button:disabled{opacity:.35;cursor:default}.sh-pgn .gap{opacity:.6;padding:0 2px}
