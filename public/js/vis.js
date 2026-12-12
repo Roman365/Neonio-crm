@@ -5,8 +5,16 @@ var A=-1880,B=62.93,MIN=2200;
 // Ціна: FIX + неон(м)×PM + підкладка(м²)×PA + контур порізки(м)×PC, не менше MINP. Усе міняється в CRM (Калькулятор → «Візуалізатор сайту»), документ pub/vis.
 var LK=1,EK=1,SPU=-1,PM=985,FIX=1736,SP=0.2,PA=0,PC=0,PD=0,MINP=2200,SH=1,HAVE=false;
 import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js").then(function(a){return import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js").then(function(f){var app=a.getApps().length?a.getApp():a.initializeApp({apiKey:"AIzaSyCgE4JKUCAQJqTXDdnBSabGOVJK8IhNUpA",authDomain:"neonio-a0e8b.firebaseapp.com",projectId:"neonio-a0e8b"});return f.getDoc(f.doc(f.getFirestore(app),"pub/vis"))})}).then(function(d){var x=d&&d.exists&&d.exists()&&d.data();if(!x)return;if(+x.pm>0)PM=+x.pm;if(x.pa>=0)PA=+x.pa||0;if(x.pc>=0)PC=+x.pc||0;if(x.pd>=0)PD=+x.pd||0;if(x.fix>=0)FIX=+x.fix||0;if(+x.min>0)MINP=+x.min;if(x.sp>=0)SP=+x.sp/100;if(x.sh===0||x.sh===false)SH=0;if((x.src===1||x.src===true)&&x.q){if(x.lk>0)LK=+x.lk;if(x.ek>0)EK=+x.ek;if(x.spu!==undefined&&x.spu!==null&&x.spu>=0)SPU=+x.spu;try{Q=JSON.parse(x.q);if(!(Q&&Q.B&&Q.mk>0))Q=null}catch(e){Q=null}}qOpts();redraw()}).catch(function(){});
+// Шрифти з CRM (pub/vfonts): Google-шрифти підключаються за назвою, власні файли — з pub/vfnt_<id>.
+function loadPubFonts(){import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js").then(function(a){return import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js").then(function(f){var db=f.getFirestore(a.getApps().length?a.getApp():a.initializeApp({apiKey:"AIzaSyCgE4JKUCAQJqTXDdnBSabGOVJK8IhNUpA",authDomain:"neonio-a0e8b.firebaseapp.com",projectId:"neonio-a0e8b"}));
+ return f.getDoc(f.doc(db,"pub/vfonts")).then(function(d){var x=d&&d.exists&&d.exists()&&d.data();if(!x||!x.list||!x.list.length)return;var list=x.list.slice(0,60),jobs=[];
+  list.forEach(function(it){if(it.u){jobs.push(f.getDoc(f.doc(db,"pub/vfnt_"+it.id)).then(function(r){var v=r&&r.exists&&r.exists()&&r.data();if(!v||!v.d)return false;var ff=new FontFace(it.fam,"url("+v.d+")",{weight:"100 900"});return ff.load().then(function(){document.fonts.add(ff);return true})}).catch(function(){return false}))}
+   else jobs.push(gfont(it.fam))});
+  return Promise.all(jobs).then(function(ok){var nf=[];list.forEach(function(it,i){if(ok[i]!==false)nf.push([it.fam,it.g==="c"||it.g==="d"?it.g:"p",it.name||it.fam,+it.lk>0?+it.lk:1])});if(!nf.length)return;FONTS=nf;MC={};SKC={};var cur=FONTS.findIndex(function(z){return z[1]===S.grp});if(S.fi>=FONTS.length||FONTS[S.fi][1]!==S.grp){S.fi=cur>=0?cur:0;S.grp=FONTS[S.fi][1]}lastFK="";build();load().then(function(){redraw()})})})})}).catch(function(){})}
+function gfont(fam){return new Promise(function(res){var u="https://fonts.googleapis.com/css2?family="+encodeURIComponent(fam).replace(/%20/g,"+"),t=0;function add(href,fb){var l=document.createElement("link");l.rel="stylesheet";l.href=href;l.onload=function(){document.fonts.load('700 40px "'+fam+'"',"Аа").then(function(){res(true)},function(){res(true)})};l.onerror=function(){l.remove();if(fb)add(u+"&display=swap");else res(false)};document.head.appendChild(l)}add(u+":wght@400;700&display=swap",true);setTimeout(function(){res(true)},8000)})}
 var COL=[["#f7c98b","Теплий білий"],["#e6f1ff","Холодний білий"],["#ff2d3a","Червоний"],["#ff4fb0","Рожевий"],["#9b4dff","Фіолетовий"],["#2f5bff","Синій"],["#4fc3ff","Блакитний"],["#3ddc6b","Зелений"],["#ffe14a","Жовтий"],["#ff8a2a","Помаранчевий"]];
 var FONTS=[["Marck Script","c"],["Pacifico","c"],["Lobster","c"],["Caveat","c"],["Bad Script","c"],["Comfortaa","p"],["Russo One","p"],["Oswald","p"],["Jura","p"],["Rubik","p"],["Montserrat Alternates","p"],["Russo One","d"],["Rubik","d"],["Oswald","d"],["Lobster","d"],["Montserrat Alternates","d"]];
+function LKf(){var f=S.mode==="text"&&FONTS[S.fi];return LK*((f&&f[3])||1)}
 var BGS={dark:"Темна стіна",brick:"Цегла",wall:"Бетон",light:"Світла стіна",photo:"Своє фото"};
 var S={mode:"text",text:"Твій неон",ci:3,fi:0,grp:"c",w:60,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true,scale:65,dark:40,glow:50,size:true,mark:true,dx:0,dy:0,thr:60,inv:false,cl:true};
 var W=1400,H=800;cv.width=W;cv.height=H;
@@ -200,24 +208,24 @@ function qOpts(){var el=$("#vzq");if(!el)return;var G=(Q&&Q.g||[]).filter(functi
  el.hidden=false;el.innerHTML=G.map(function(g){var cur=QS[g.id]||g.def;return'<label>'+g.name+'<select data-qg="'+g.id+'">'+g.e.map(function(e){return'<option value="'+e.id+'"'+(e.id===cur?" selected":"")+'>'+e.name+"</option>"}).join("")+"</select></label>"}).join("");
  el.querySelectorAll("select").forEach(function(s){s.addEventListener("change",function(){QS[s.dataset.qg]=s.value;last=draw(cx,opts(),(performance.now()-t0)/1000);upd(last)})})}
 function qNames(){return(Q&&Q.g||[]).filter(function(g){return !g.hide&&g.e.length>1}).map(function(g){var e=g.e.filter(function(x){return x.id===(QS[g.id]||g.def)})[0];return e?g.name+": "+e.name:""}).filter(Boolean).join(", ")}
-function price(m){if(Q)return Math.max(MINP,priceQ(Q,QS,{len:m.len*LK,w:m.bw,h:m.bh,el:Math.max(1,Math.round(m.el*EK)),base:m.base}));var mid=Math.max(MINP,FIX+m.len*PM+m.area*PA+m.cut*PC);return mid}
+function price(m){if(Q)return Math.max(MINP,priceQ(Q,QS,{len:m.len*LKf(),w:m.bw,h:m.bh,el:Math.max(1,Math.round(m.el*EK)),base:m.base}));var mid=Math.max(MINP,FIX+m.len*PM+m.area*PA+m.cut*PC);return mid}
 function upd(L){var el=$("#vzp"),dt=$("#vzl"),pp=$("#vzpp");if(!el)return;
  if(!L||L.empty||!L.m){el.textContent="—";dt.textContent="";pp.textContent="";return}
  var m=L.m,w=L.wcm,h=L.hcm;curSize=w+"x"+h;
- dt.textContent=w+"×"+h+" см · неон "+m1(m.len*LK)+" м"+(m.cut>0?" · контур порізки "+m1(m.cut)+" м":"");
- if(!SH){el.textContent="Ціну назвемо після заявки";pp.textContent="";cur=w+"×"+h+" см, неон "+m1(m.len*LK)+" м";return}
+ dt.textContent=w+"×"+h+" см · неон "+m1(m.len*LKf())+" м"+(m.cut>0?" · контур порізки "+m1(m.cut)+" м":"");
+ if(!SH){el.textContent="Ціну назвемо після заявки";pp.textContent="";cur=w+"×"+h+" см, неон "+m1(m.len*LKf())+" м";return}
  if(Math.max(w,h)>300){el.textContent="Індивідуально";pp.textContent="";cur="";return}
  var mid=price(m),useU=Q&&SPU>=0,sp1=useU?SPU:mid*SP,lo=Math.max(MINP,Math.round((mid-sp1)/10)*10),hi=Math.round((mid+sp1)/10)*10;
  el.textContent=(useU?SPU>0:SP>0.001)?nf(lo)+" – "+nf(hi)+" грн":nf(Math.round(mid/10)*10)+" грн";
  pp.textContent=PD>0?"для партнерів: "+nf(Math.round(mid*(1-PD/100)/10)*10)+" грн":"";
- cur=w+"×"+h+" см, неон "+m1(m.len*LK)+" м"+(Q&&qNames()?", "+qNames():"")+", "+el.textContent}
+ cur=w+"×"+h+" см, неон "+m1(m.len*LKf())+" м"+(Q&&qNames()?", "+qNames():"")+", "+el.textContent}
 function btns(id,items,sel,attr){$(id).innerHTML=items.map(function(it,i){return'<button type="button" class="vb'+(sel(i,it)?" on":"")+'" data-'+attr+'="'+(it.v!==undefined?it.v:i)+'">'+(it.t||it)+"</button>"}).join("")}
 function build(){
  $("#vzc").innerHTML=COL.map(function(c,i){return'<button type="button" class="sw'+(i===S.ci?" on":"")+'" data-ci="'+i+'" style="--c:'+c[0]+'" title="'+c[1]+'" aria-label="'+c[1]+'"></button>'}).join("");
  btns("#vzmd",[{v:"logo",t:"Макет"},{v:"text",t:"Текст"}],function(i,it){return it.v===S.mode},"md");
  var G=[{v:"c",t:"Курсивні"},{v:"p",t:"Друковані"},{v:"d",t:"Подвійна лінія"}];btns("#vzg",G,function(i,it){return it.v===S.grp},"g");
  var fl=FONTS.map(function(f,i){return{f:f,i:i}}).filter(function(x){return x.f[1]===S.grp});
- $("#vzf").innerHTML=fl.map(function(x){return'<button type="button" class="vb'+(x.i===S.fi?" on":"")+'" data-fi="'+x.i+'" style="font-family:\''+x.f[0]+'\',sans-serif">'+x.f[0]+"</button>"}).join("");
+ $("#vzf").innerHTML=fl.map(function(x){return'<button type="button" class="vb'+(x.i===S.fi?" on":"")+'" data-fi="'+x.i+'" style="font-family:\''+x.f[0]+'\',sans-serif">'+(x.f[2]||x.f[0])+"</button>"}).join("");
  var AN=[{v:"none",t:"Без анімації"},{v:"rgb",t:"RGB перелив"},{v:"rainbow",t:"Веселка"},{v:"chase",t:"Біжучий вогник"},{v:"fill",t:"Наповнення"},{v:"twinkle",t:"Мерехтіння"}];btns("#vza",AN,function(i,it){return it.v===S.anim},"an");
  btns("#vzst",[{v:"1",t:"Центральна лінія"},{v:"0",t:"Товстий контур"}],function(i,it){return(it.v==="1")===!!S.cl},"st");
  btns("#vzb",[{v:"fig",t:"Фігурна"},{v:"rect",t:"Прямокутна"},{v:"none",t:"Без підкладки"}],function(i,it){return it.v===S.back},"bk");
@@ -268,7 +276,7 @@ $("#vzinv").addEventListener("change",function(e){S.inv=e.target.checked;buildMa
  cv.addEventListener("pointermove",function(e){if(!dr)return;var p=pt(e);S.dx=dr.dx+p.x-dr.x;S.dy=dr.dy+p.y-dr.y;redraw()});
  var end=function(){dr=null;cv.style.cursor="grab"};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);cv.addEventListener("dblclick",function(){S.dx=0;S.dy=0;redraw()});cv.style.cursor="grab";cv.style.touchAction="none"})();
 // сітка варіантів
-function grid(kind){var box=$("#vzgrid"),items=kind==="fonts"?FONTS.map(function(f,i){return{i:i,l:f[0]+(f[1]==="d"?" (подвійна)":"")}}):COL.map(function(c,i){return{i:i,l:c[1]}});
+function grid(kind){var box=$("#vzgrid"),items=kind==="fonts"?FONTS.map(function(f,i){return{i:i,l:(f[2]||f[0])+(f[1]==="d"?" (подвійна)":"")}}):COL.map(function(c,i){return{i:i,l:c[1]}});
  $("#vzgt").textContent=kind==="fonts"?"Усі шрифти з вашим текстом":"Варіанти у 10 кольорах";box.hidden=false;
  var wrap=$("#vzgi");wrap.innerHTML="";var w=420,h=240;
  items.forEach(function(it){var b=document.createElement("button");b.type="button";b.className="gi";b.dataset.pick=(kind==="fonts"?"f:":"c:")+it.i;var c=document.createElement("canvas");c.width=w;c.height=h;b.appendChild(c);var sp=document.createElement("span");sp.textContent=it.l;b.appendChild(sp);wrap.appendChild(b);
@@ -283,9 +291,9 @@ function video(btn){if(!window.MediaRecorder||!cv.captureStream){alert("Ваш �
  mr.start();setTimeout(function(){try{mr.stop()}catch(e){}},6000)}
 function order(){var f=document.getElementById("leadForm");if(!f)return;var q=function(n){return f.querySelector("[name="+n+"]")};
  if(q("size")&&curSize)q("size").value=curSize;if(q("calc"))q("calc").value=cur;
- var what=S.mode==="logo"?"логотип/макет":"текст «"+S.text.replace(/\n/g," / ")+"», шрифт "+FONTS[S.fi][0]+(FONTS[S.fi][1]==="d"?" (подвійна лінія)":"");
+ var what=S.mode==="logo"?"логотип/макет":"текст «"+S.text.replace(/\n/g," / ")+"», шрифт "+(FONTS[S.fi][2]||FONTS[S.fi][0])+(FONTS[S.fi][1]==="d"?" (подвійна лінія)":"");
  if(q("description"))q("description").value="Візуалізатор: "+what+", колір "+COL[S.ci][1]+", підкладка: "+({fig:"фігурна",rect:"прямокутна",none:"без підкладки"})[S.back]+", анімація: "+$("#vza .on").textContent;
  document.getElementById("order").scrollIntoView({behavior:"smooth"})}
 build();$("#vzoffv").textContent=S.off+" мм";redraw();
-load().then(function(){redraw()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
+load().then(function(){redraw()});loadPubFonts();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
 })();
