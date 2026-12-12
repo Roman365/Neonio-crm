@@ -155,6 +155,7 @@ VZ='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marc
 <label class="vz-ck"><input id="vzsz" type="checkbox" checked> Показувати розмір</label>
 <label class="vz-ck"><input id="vznm" type="checkbox"> Без підпису Neonio (для свого клієнта)</label>
 <div class="vz-acts"><button class="vz-wide vz-g" type="button" id="vzpng" style="margin:0">PNG</button><button class="vz-wide vz-g" type="button" id="vzvid" style="margin:0">Відео 6 с</button></div>
+<div id="vzq" class="vz-q" hidden></div>
 <div class="vz-res" aria-live="polite"><h4>Готова вивіска під ключ</h4><b id="vzp">—</b><small id="vzpp" class="mut" style="display:block"></small><small id="vzl" class="mut" style="display:block"></small><small class="mut" style="display:block">ціна на картинку і відео не потрапляє</small></div>
 <button class="vz-wide vz-y" type="button" id="vzorder">Оформити замовлення →</button></div></div>
 <div class="vzgrid" id="vzgrid" hidden><h2 class="h2" id="vzgt"></h2><div class="vzgi" id="vzgi"></div></div></div></section><script src="/js/vis.js" defer></script>'''
