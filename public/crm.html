@@ -1711,15 +1711,15 @@ function stCatSheet(msg){const cats=sCats();
  <div style="display:flex;gap:6px;margin-top:6px"><input id="scn-new" placeholder="Нова категорія" style="flex:1"><button class="btn" data-a="scadd">+ Додати категорію</button></div><div class="bad" id="sc-m" role="alert" style="min-height:20px">${msg||""}</div><div class="acts"><span></span><button class="btn" data-a="close">Готово</button></div></div>`)}
 function stCfgSheet(){const c=sCfg();openOv(`<div class="sheet" role="dialog" aria-label="Налаштування магазину"><h1>Налаштування магазину</h1><div class="fg" style="grid-template-columns:1fr"><label>Заголовок сторінки<input id="sf-title" value="${esc(c.title)}"></label><label>Вступний текст<textarea id="sf-intro" rows="3">${esc(c.intro)}</textarea></label><label>Текст кнопки замовлення<input id="sf-ord" value="${esc(c.orderText)}"></label></div>
  <label style="display:flex;flex-direction:row;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="sf-pr"${c.showPrice?" checked":""}> Показувати ціни на сайті</label><div class="bad" id="sf-m" role="alert" style="min-height:20px"></div><div class="acts"><span></span><div style="display:flex;gap:8px"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="stcfgsave">Зберегти</button></div></div></div>`)}
-async function stFromOrders(btn){const N=30,norm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),done=S.orders.filter(o=>o.name&&norm(o.name).length>1&&(/^https?:/.test(o.img||"")||LIMG[o.id]||o.imgc)),G={};
+async function stFromOrders(btn,sel){const N=30,norm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),done=S.orders.filter(o=>o.name&&norm(o.name).length>1&&(/^https?:/.test(o.img||"")||LIMG[o.id]||o.imgc)),G={};
  done.forEach(o=>{(G[norm(o.name)]=G[norm(o.name)]||[]).push(o)});
- const have=new Set(SHOP.items.map(p=>norm(p.name))),names=Object.keys(G).filter(k=>!have.has(k)),rnd=()=>Math.random()-.5,pick=names.sort((a,b)=>(G[b].length-G[a].length)||rnd()).slice(0,N);
- if(!pick.length){alert("Немає нових вивісок із фото в замовленнях.");return}
+ const have=new Set(SHOP.items.map(p=>norm(p.name))),names=Object.keys(G).filter(k=>!have.has(k)),rnd=()=>Math.random()-.5,pref={};let pick;if(sel){sel.forEach(id=>{const o=S.orders.find(x=>x.id===id);if(o)pref[norm(o.name)]=o.id});pick=names.filter(k=>pref[k])}else pick=names.sort((a,b)=>(G[b].length-G[a].length)||rnd()).slice(0,N);
+ if(!pick.length){alert(sel?"Вибрані вивіски вже є в магазині або не мають фото.":"Немає нових вивісок із фото в замовленнях.");return}
  const t0=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Додаю…"}
  const cats=sCats();let c=cats.find(x=>/неонов/i.test(x.name));if(!c){c={id:uid(),name:"Неонові вивіски",subs:[]};cats.push(c)}
  const sub=n=>{let x=c.subs.find(y=>y.name===n);if(!x){x={id:uid(),name:n};c.subs.push(x)}return x.id};
  let n=0,fail=0;
- for(const k of pick){const L=G[k].slice().sort((a,b)=>String(b.od||"").localeCompare(String(a.od||""))),o=L.find(x=>/^https?:/.test(x.img||""))||L[0];
+ for(const k of pick){const L=G[k].slice().sort((a,b)=>(b.id===pref[k])-(a.id===pref[k])||String(b.od||"").localeCompare(String(a.od||""))),o=(pref[k]&&L[0].id===pref[k]&&(/^https?:/.test(L[0].img||"")||LIMG[L[0].id]||L[0].imgc)?L[0]:null)||L.find(x=>/^https?:/.test(x.img||""))||L[0];
   let img=/^https?:/.test(o.img||"")?o.img:LIMG[o.id];
   if(!img&&DBH&&o.imgc){try{const r=await DBH.doc("img/"+o.id).get(),d=r&&(typeof r.data==="function"?r.data():r);if(d&&d.d)img=d.d}catch(e){}}
   if(!img){fail++;continue}
@@ -1730,6 +1730,13 @@ async function stFromOrders(btn){const N=30,norm=x=>String(x||"").toLowerCase().
  SHOP.meta=SHOP.meta||{};SHOP.meta.cats=cats;await sMetaPub();
  if(btn){btn.disabled=false;btn.textContent=t0}
  alert("Додано товарів: "+n+(fail?". Не вдалося: "+fail:"")+". Ціни орієнтовні, розраховані за розміром (як у калькуляторі на сайті), їх можна змінити.");render()}
+let STP={q:"",all:false,sel:new Set()};
+const stNorm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),stOImg=o=>LIMG[o.id]||(/^https?:/.test(o.img||"")?o.img:"")||(/^data:/.test(o.img||"")?o.img:""),stHasImg=o=>!!(stOImg(o)||o.imgc);
+function stPickList(){const have=new Set(SHOP.items.map(p=>stNorm(p.name))),q=stNorm(STP.q);
+ const L=S.orders.filter(o=>o.name&&stHasImg(o)&&(STP.all||o.st==="done")&&(!q||stNorm(o.name+" "+(o.size||"")).includes(q))).sort((a,b)=>String(b.fin||b.od||"").localeCompare(String(a.fin||a.od||""))).slice(0,120);
+ if(!L.length)return'<div class="card empty">Нічого не знайдено. Потрібні замовлення з фото.</div>';
+ return'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">'+L.map(o=>{const d=have.has(stNorm(o.name)),on=STP.sel.has(o.id),im=stOImg(o);return`<button class="card" data-a="stpick" data-id="${o.id}" aria-pressed="${on}" ${d?"disabled":""} style="padding:8px;text-align:left;display:block;${on?"outline:3px solid var(--ac,#e6007e);":""}${d?"opacity:.45;":""}">${im?`<img src="${im}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;background:#000;display:block">`:`<div style="width:100%;aspect-ratio:1/1;border-radius:8px;background:#222;color:#fff;display:flex;align-items:center;justify-content:center">фото в базі</div>`}<b style="display:block;margin-top:6px;font-size:13px;overflow-wrap:anywhere">${on?"✓ ":""}${esc(o.name)}</b><span class="mut" style="font-size:12px">${esc(o.size||"")}${d?" · вже в магазині":""}</span></button>`}).join("")+"</div>"}
+function stPickSheet(){openOv(`<div class="sheet ord xl" role="dialog" aria-label="Додати з замовлень"><h1>Додати товари із замовлень</h1><p class="mut" style="margin:0 0 8px">Оберіть вивіски, які ми виготовили: вони стануть товарами магазину з фото й орієнтовною ціною за розміром (її можна змінити в картці товару).</p><div class="tools"><input id="stp-q" placeholder="Пошук за назвою чи розміром" value="${esc(STP.q)}" style="max-width:320px"><button class="chip" data-a="stpall" data-v="0" aria-pressed="${!STP.all}">Продані (виконані)</button><button class="chip" data-a="stpall" data-v="1" aria-pressed="${STP.all}">Усі з фото</button></div><div id="stp-list" style="margin-top:10px;max-height:56vh;overflow:auto">${stPickList()}</div><div class="acts"><span class="mut" id="stp-n">Обрано: ${STP.sel.size}</span><div style="display:flex;gap:8px"><button class="btn g" data-a="stpauto" title="Автоматично додати 30 найпопулярніших">Авто: 30 популярних</button><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="stpgo">Додати вибрані</button></div></div></div>`)}
 const csvQ=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
 function csvParse(t){const rows=[];let r=[],f="",q=false;t=t.replace(/^﻿/,"");const sep=(t.split("\n")[0].match(/;/g)||[]).length>=(t.split("\n")[0].match(/,/g)||[]).length?";":",";for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===sep){r.push(f);f=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x!==""))rows.push(r);r=[]}else f+=ch}r.push(f);if(r.some(x=>x!==""))rows.push(r);return rows}
 async function stImport(file,msgEl){const rows=csvParse(await file.text());if(rows.length<2){msgEl("Файл порожній");return}
@@ -1751,7 +1758,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.id&&!t.dataset
  else if(t.dataset&&t.dataset.ps){const [i,k]=t.dataset.ps.split("|");if(window.__spSzs&&window.__spSzs[+i])window.__spSzs[+i][k]=k==="price"?num(t.value)||"":t.value}
  else if(t.dataset&&t.dataset.scn){const c=sCats().find(x=>x.id===t.dataset.scn);if(c&&t.value.trim()){c.name=t.value.trim();SHOP.meta=SHOP.meta||{};SHOP.meta.cats=sCats();sMetaPub()}}
  else if(t.dataset&&t.dataset.ssn){const [ci,si]=t.dataset.ssn.split("|"),c=sCats().find(x=>x.id===ci),sb=c&&c.subs.find(x=>x.id===si);if(sb&&t.value.trim()){sb.name=t.value.trim();SHOP.meta=SHOP.meta||{};SHOP.meta.cats=sCats();sMetaPub()}}});
-document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="st-q"){stQ=t.value;const p=t.selectionStart;render();const n=$("#st-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="stp-q"){STP.q=t.value;const l=$("#stp-list");if(l)l.innerHTML=stPickList();return}if(t&&t.id==="st-q"){stQ=t.value;const p=t.selectionStart;render();const n=$("#st-q");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}});
 
 function editor(){
  const o=D&&D.o,ov=$("#ov");
@@ -2095,7 +2102,11 @@ document.addEventListener("click",e=>{
  else if(a==="spimgdel"){(window.__spImgs||[]).splice(+t.dataset.i,1);spGal();return}
  else if(a==="spimgmain"){const L=window.__spImgs||[],i=+t.dataset.i,x=L.splice(i,1)[0];L.unshift(x);spGal();return}
  else if(a==="spimgurl"){const u=($("#sp-imgu").value||"").trim();if(/^https?:\/\//.test(u)){window.__spImgs=window.__spImgs||[];window.__spImgs.push(u);$("#sp-imgu").value="";spGal()}return}
- else if(a==="stfromord"){stFromOrders(t);return}
+ else if(a==="stfromord"){STP.sel=new Set();stPickSheet();return}
+ else if(a==="stpick"){if(STP.sel.has(id))STP.sel.delete(id);else STP.sel.add(id);const l=$("#stp-list");if(l)l.innerHTML=stPickList();const n=$("#stp-n");if(n)n.textContent="Обрано: "+STP.sel.size;return}
+ else if(a==="stpall"){STP.all=t.dataset.v==="1";stPickSheet();return}
+ else if(a==="stpauto"){closeOv();stFromOrders(t);return}
+ else if(a==="stpgo"){if(!STP.sel.size){alert("Оберіть хоча б одну вивіску.");return}const ids=[...STP.sel];STP.sel=new Set();closeOv();stFromOrders(t,ids);return}
  else if(a==="stcat"){stC=t.dataset.v;stS=""}
  else if(a==="stsub"){stS=t.dataset.v}
  else if(a==="stnew"){stSheet("");return}
