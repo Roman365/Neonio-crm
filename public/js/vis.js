@@ -9,7 +9,7 @@ var PM=985,FIX=1736,SPREAD2=0.2,PA=0,MINP=2200;
 import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js").then(function(a){return import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js").then(function(f){var app=a.getApps().length?a.getApp():a.initializeApp({apiKey:"AIzaSyCgE4JKUCAQJqTXDdnBSabGOVJK8IhNUpA",authDomain:"neonio-a0e8b.firebaseapp.com",projectId:"neonio-a0e8b"});return f.getDoc(f.doc(f.getFirestore(app),"pub/vis"))})}).then(function(d){var x=d&&d.exists&&d.exists()&&d.data();if(!x)return;if(+x.pm>0)PM=+x.pm;if(x.pa>=0)PA=+x.pa||0;if(x.fix>=0)FIX=+x.fix||0;if(+x.min>0)MINP=+x.min;if(+x.sp>0)SPREAD2=+x.sp/100;redraw()}).catch(function(){});
 var COL=[["#f7c98b","Теплий білий"],["#e6f1ff","Холодний білий"],["#ff2d3a","Червоний"],["#ff4fb0","Рожевий"],["#9b4dff","Фіолетовий"],["#2f5bff","Синій"],["#4fc3ff","Блакитний"],["#3ddc6b","Зелений"],["#ffe14a","Жовтий"],["#ff8a2a","Помаранчевий"]];
 var FONTS=[["Marck Script","c"],["Pacifico","c"],["Lobster","c"],["Caveat","c"],["Bad Script","c"],["Comfortaa","p"],["Russo One","p"],["Oswald","p"],["Jura","p"],["Rubik","p"],["Montserrat Alternates","p"],["Russo One","d"],["Rubik","d"],["Oswald","d"],["Lobster","d"],["Montserrat Alternates","d"]];
-var S={text:"Твій неон",ci:3,fi:0,grp:"c",h:20,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true};
+var S={text:"Твій неон",ci:3,fi:0,grp:"c",w:60,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true};
 var BGS={dark:"Темний",brick:"Цегла",wall:"Бетон",light:"Світла стіна"};
 var W=1400,H=800;cv.width=W;cv.height=H;
 var bgc={};function bgCanvas(k){if(bgc[k])return bgc[k];var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
@@ -35,8 +35,8 @@ function layout(g,o){
   for(var i=0;i<line.length;i++){var ch=line[i],cw=g.measureText(ch).width,mid=acc+cw/2-tot/2,x,y,rot=0;acc+=cw;
    if(R){var a=mid/R;x=cx0+R*Math.sin(a);y=cy+R*(1-Math.cos(a));rot=a}else{x=cx0+mid;y=cy}
    if(ch!==" "){chars.push({ch:ch,x:x,y:y,rot:rot,i:chars.length});mnx=Math.min(mnx,x-px*.4);mxx=Math.max(mxx,x+px*.4);mny=Math.min(mny,y-px*.55);mxy=Math.max(mxy,y+px*.5)}}});
- var bw=Math.max(mxx-mnx,1),bh=Math.max(mxy-mny,1),cmpp=o.h/Math.max(th,1);
- return{chars:chars,px:px,f:f,bbox:{x:mnx,y:mny,w:bw,h:bh},wcm:Math.round(bw*cmpp),hcm:Math.round(Math.max(bh*cmpp,o.h)),cmpp:cmpp,th:th}}
+ var bw=Math.max(mxx-mnx,1),bh=Math.max(mxy-mny,1),cmpp=o.w/bw;
+ return{chars:chars,px:px,f:f,bbox:{x:mnx,y:mny,w:bw,h:bh},wcm:Math.round(bw*cmpp),hcm:Math.round(bh*cmpp),cmpp:cmpp,th:th}}
 function glyph(g,c,fn){g.save();g.translate(c.x,c.y);g.rotate(c.rot);g.textAlign="center";g.textBaseline="middle";fn(c.ch);g.restore()}
 function colorFor(o,n,idx,t,base){
  var m=o.anim;if(m==="rgb")return{c:hsl(t*70),a:1};if(m==="rainbow")return{c:hsl(t*40+idx*360/Math.max(n,1)),a:1};
@@ -47,10 +47,10 @@ function colorFor(o,n,idx,t,base){
 // Довжина неону: периметр контуру літер ділимо на 2 (центральна лінія); для «подвійної лінії» береться весь периметр.
 var LC={},AC={};
 function backArea(L,o){if(o.back==="none")return 0;var offcm=o.off/10;if(o.back==="rect"){var b=L.bbox;return(b.w*L.cmpp+2*offcm)*(b.h*L.cmpp+2*offcm)/1e4}
- var key=[o.text,o.fi,o.arc,o.h,o.off,o.W,o.H].join("|");if(AC[key]!==undefined)return AC[key];var SC=1,b=L.bbox,pad=Math.ceil(L.px*.3+offcm/L.cmpp),x0=Math.floor(b.x-pad),y0=Math.floor(b.y-pad),w=Math.ceil((b.w+2*pad)*SC),h=Math.ceil((b.h+2*pad)*SC);if(w<2||h<2||w*h>9e6)return AC[key]=0;
+ var key=[o.text,o.fi,o.arc,o.w,o.off,o.W,o.H].join("|");if(AC[key]!==undefined)return AC[key];var SC=1,b=L.bbox,pad=Math.ceil(L.px*.3+offcm/L.cmpp),x0=Math.floor(b.x-pad),y0=Math.floor(b.y-pad),w=Math.ceil((b.w+2*pad)*SC),h=Math.ceil((b.h+2*pad)*SC);if(w<2||h<2||w*h>9e6)return AC[key]=0;
  var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d",{willReadFrequently:true});g.translate(-x0,-y0);g.fillStyle="#000";g.strokeStyle="#000";g.lineJoin="round";g.lineWidth=2*offcm/L.cmpp;g.font=fontStr(L.f,L.px);L.chars.forEach(function(ch){glyph(g,ch,function(t){g.strokeText(t,0,0);g.fillText(t,0,0)})});
  var d=g.getImageData(0,0,w,h).data,n=0;for(var i=3;i<d.length;i+=4)if(d[i]>127)n++;return AC[key]=n*L.cmpp*L.cmpp/1e4}
-function neonLen(L,o){var key=[o.text,o.fi,o.arc,o.h,o.W,o.H].join("|");if(LC[key]!==undefined)return LC[key];
+function neonLen(L,o){var key=[o.text,o.fi,o.arc,o.w,o.W,o.H].join("|");if(LC[key]!==undefined)return LC[key];
  var SC=2,b=L.bbox,pad=Math.ceil(L.px*.3),x0=Math.floor(b.x-pad),y0=Math.floor(b.y-pad),w=Math.ceil((b.w+2*pad)*SC),h=Math.ceil((b.h+2*pad)*SC);
  if(w<2||h<2||w*h>9e6)return LC[key]=0;
  var c=document.createElement("canvas");c.width=w;c.height=h;var g=c.getContext("2d",{willReadFrequently:true});g.scale(SC,SC);g.translate(-x0,-y0);g.fillStyle="#000";g.font=fontStr(L.f,L.px);
@@ -91,7 +91,7 @@ function draw(g,o,t){
  g.textAlign="right";g.fillStyle=o.bg==="light"?"rgba(0,0,0,.45)":"rgba(255,255,255,.45)";g.font="500 "+Math.round(20*k)+"px sans-serif";g.fillText("візуалізація: neonio.com.ua",o.W-24*k,o.H-20*k);g.restore();
  L.len=neonLen(L,o);L.area=backArea(L,o);return L}
 // ---------- UI
-function opts(){return{text:S.text||" ",ci:S.ci,fi:S.fi,h:Math.max(5,+S.h||20),arc:S.arc,anim:S.anim,back:S.back,off:S.off,bc:S.bc,bg:S.bg,on:true,W:W,H:H}}
+function opts(){return{text:S.text||" ",ci:S.ci,fi:S.fi,w:Math.max(10,+S.w||60),arc:S.arc,anim:S.anim,back:S.back,off:S.off,bc:S.bc,bg:S.bg,on:true,W:W,H:H}}
 var last=null,t0=performance.now(),run=true;
 function frame(){if(run){last=draw(cx,opts(),(performance.now()-t0)/1000);upd(last)}
  if(S.anim==="none"){run=false}else{requestAnimationFrame(frame)}}
@@ -120,7 +120,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
  else if(d.pick!==undefined){var a=d.pick.split(":");if(a[0]==="f"){S.fi=+a[1];S.grp=FONTS[S.fi][1]}else S.ci=+a[1];$("#vzgrid").hidden=true;build();redraw();window.scrollTo({top:cv.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});return}
  else return;build();redraw()});
 $("#vzt").addEventListener("input",function(e){S.text=e.target.value;redraw()});
-$("#vzh").addEventListener("input",function(e){S.h=e.target.value;redraw()});
+$("#vzh").addEventListener("input",function(e){S.w=e.target.value;redraw()});
 $("#vzarc").addEventListener("input",function(e){S.arc=+e.target.value;redraw()});
 $("#vzoff").addEventListener("input",function(e){S.off=+e.target.value;$("#vzoffv").textContent=S.off+" мм";redraw()});
 // сітка варіантів

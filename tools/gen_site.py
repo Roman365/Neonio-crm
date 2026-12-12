@@ -139,7 +139,7 @@ VZ='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marc
 <h3>Колір неону</h3><div class="sws" id="vzc"></div>
 <h3>Шрифт</h3><div class="vbs" id="vzg"></div><div class="vbs" id="vzf" style="margin-top:8px"></div>
 <button class="vz-wide vz-y" type="button" id="vzall">Усі шрифти з вашим текстом</button>
-<h3>Висота, см</h3><input id="vzh" type="number" min="5" max="150" value="20" inputmode="numeric">
+<h3>Ширина, см</h3><input id="vzh" type="number" min="10" max="300" value="60" inputmode="numeric">
 <h3>Вигин дугою</h3><input id="vzarc" type="range" min="-100" max="100" value="0" aria-label="Вигин дугою">
 <button class="vz-wide vz-g" type="button" id="vzcols">Варіанти у 10 кольорах</button>
 <h3>Анімація</h3><div class="vbs" id="vza"></div>
