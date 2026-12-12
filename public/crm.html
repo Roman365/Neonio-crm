@@ -113,9 +113,17 @@ td select{width:auto;padding:4px 6px;font-size:13px}
 .nm{min-width:280px}
 main.wide{max-width:none}
 .cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden;white-space:normal;word-break:break-word;line-height:1.4}
-table.shop td{vertical-align:middle}
-table.shop .sm{min-width:120px;max-width:210px}
-table.shop td.c{min-width:56px}
+table.shop{width:100%;table-layout:auto}
+table.shop td,table.shop th{padding-left:8px;padding-right:8px}
+table.shop td{vertical-align:middle;overflow-wrap:anywhere}
+table.shop .sm{min-width:0;max-width:none}
+table.shop td.who{min-width:128px;font-size:12px}
+table.shop td.who select{width:100%;max-width:170px}
+table.shop td.who .mut{font-size:11px;margin:2px 0 1px}
+.shoptbl{overflow-x:hidden}
+table.shop .th.big{width:84px;height:84px}
+table.shop td:nth-child(3){min-width:110px;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+table.shop td:nth-child(4){white-space:nowrap}
 
 .ss{--sc:var(--mut);border-color:var(--sc);color:var(--sc);font-weight:700;background:color-mix(in srgb,var(--sc) 10%,var(--bg))}.ss-new{--sc:#2f7de1}.ss-mill{--sc:#8b5cf6}.ss-work{--sc:#e08a00}.ss-pack{--sc:#0f9d8a}.ss-done{--sc:#22a559}
 @media(max-width:720px){.shophint{display:none}.wkinfo{padding:8px 12px!important;font-size:13px}}
@@ -1196,12 +1204,12 @@ const shopDlv=o=>String(o.dlv||"").replace(/(^|,)\s*післяплата[^,]*/gi
 function shopHTML(){
  const L=filtered().sort((a,b)=>(a.st==="done")-(b.st==="done")||(a.st==="done"?(b.dl||"").localeCompare(a.dl||""):(a.dl||"9").localeCompare(b.dl||"9")));
  if(!L.length)return'<div class="card empty">Замовлень не знайдено.</div>';
- let c="",h='<div class="scroll shoptbl"><table class="shop" style="min-width:1400px"><tr><th>Статус</th><th>Хто зробив</th><th>Хто запакував</th><th>Макет</th><th>Назва</th><th>Дедлайн</th><th>Колір неону</th><th>E</th><th>Розмір</th><th>Довжина</th><th>Інформація</th><th>Матеріал</th><th>Комплектація</th><th>Доставка</th><th>Матеріали</th></tr>';
+ let c="",h='<div class="scroll shoptbl"><table class="shop"><tr><th>Статус</th><th>Макет</th><th>Назва</th><th>Дедлайн</th><th>Колір неону</th><th>Розмір · E · довжина</th><th>Інформація</th><th>Матеріал і комплектація</th><th>Доставка</th><th>Матеріали</th><th>Виконавці</th></tr>';
  const cl=t=>t?`<div class="cl" title="${esc(t)}">${esc(t).replace(/\n/g,"<br>")}</div>`:"";
  L.forEach(o=>{
   const blk=(l,t)=>t?`<div class="wc-blk"><span>${l}</span>${esc(t).replace(/\n/g,"<br>")}</div>`:"",mc=matCell(o);
   c+=`<article class="wc st-${o.st}" tabindex="0" data-a="open" data-id="${o.id}">${thumb(o,2)}<div class="wc-h"><div><b>${esc(o.name)}</b>${kindTag(o)} ${wcBadge(o)}${phBadge(o)}</div>${dlc(o)}</div><div>${stSel(o)}</div><div class="wc-facts"><div class="fact"><span>E</span><b>${o.e||"—"}</b></div><div class="fact"><span>Довжина, см</span><b>${o.len||"—"}</b></div><div class="fact"><span>Потужність</span><b>${shopW(o)?shopW(o)+" Вт":"—"}</b></div></div>${o.size?`<div class="wc-blk"><span>Розмір</span>${esc(o.size)}</div>`:""}${o.color||ordDots(o)?`<div class="wc-blk"><span>Колір неону</span>${ordDots(o)}${esc(o.color)}${o.st!=="done"&&pwShort(o)?`<div class="mut" style="font-size:12px;margin-top:2px">${esc(pwShort(o))}</div>`:""}</div>`:""}${blk("Інформація",o.cm)}${blk("Матеріал",o.mat)}${blk("Комплектація",o.kit)}${blk("Доставка",shopDlv(o))}${mc&&mc!=="—"?`<div class="wc-blk" style="font-size:13px"><span>Матеріали</span>${mc}</div>`:""}<div class="wc-who"><div><div class="mut" style="font-size:11px;margin-bottom:2px">Хто зробив</div>${whoCell(o,"made")}</div><div><div class="mut" style="font-size:11px;margin-bottom:2px">Хто запакував</div>${whoCell(o,"pack")}</div></div></article>`;
-  h+=`<tr class="o" tabindex="0" data-a="open" data-id="${o.id}"><td>${stSel(o)}</td>`+`<td>${whoCell(o,"made")}</td><td>${whoCell(o,"pack")}</td>`+`<td>${thumb(o,1)}</td><td><b>${esc(o.name)}</b>${kindTag(o)} ${wcBadge(o)}${phBadge(o)}</td><td>${dlc(o)}</td><td class="sm">${ordDots(o)}${cl(o.color)}</td><td class="c">${o.e||""}</td><td class="sm">${esc(o.size)}<span class="mut" style="display:block">${shopW(o)?shopW(o)+" Вт":""}</span></td><td class="c">${o.len||""}</td><td class="sm">${cl(o.cm)}</td><td class="sm">${cl(o.mat)}</td><td class="sm">${cl(o.kit)}</td><td class="sm">${cl(shopDlv(o))}</td><td class="sm">${matCell(o)}</td></tr>`});
+  h+=`<tr class="o" tabindex="0" data-a="open" data-id="${o.id}"><td>${stSel(o)}</td><td>${thumb(o,1)}</td><td><b>${esc(o.name)}</b>${kindTag(o)} ${wcBadge(o)}${phBadge(o)}</td><td>${dlc(o)}</td><td class="sm">${ordDots(o)}${cl(o.color)}</td><td class="sm">${esc(o.size)}<span class="mut" style="display:block">${[o.e?"E "+o.e:"",o.len?o.len+" см":"",shopW(o)?shopW(o)+" Вт":""].filter(Boolean).join(" · ")}</span></td><td class="sm">${cl(o.cm)}</td><td class="sm">${cl(o.mat)}${cl(o.kit)}</td><td class="sm">${cl(shopDlv(o))}</td><td class="sm">${matCell(o)}</td><td class="who"><div class="mut">Зробив</div>${whoCell(o,"made")}<div class="mut">Запакував</div>${whoCell(o,"pack")}</td></tr>`});
  return h+'</table></div><div class="wcs">'+c+"</div>";
 }
 const PHS=[["pk","Упаковка відкрита: комплектація"],["bx","Запакована коробка"],["gl","Вивіска світиться"]],LPH={};
