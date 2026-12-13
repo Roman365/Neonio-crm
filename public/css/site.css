@@ -245,3 +245,19 @@ a.cr:hover{border-color:var(--cy);transform:translateX(4px)}
 
 /* shop size label */
 .sh-szc{color:var(--mut,#9aa3b2);font-weight:400;font-size:.8em}.sh-szd{margin:4px 0 8px}
+
+/* neon calculator from layout */
+.nc-g{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:8px 0 12px}.nc-g label,.nc-q label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mut)}
+.nc-g input,.nc-g select,.nc-q select{width:100%}
+.nc-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 12px}
+.nc-up{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px dashed rgba(255,255,255,.22);border-radius:14px;padding:12px 16px;margin:6px 0 12px}
+.nc-f{cursor:pointer}.nc-msg{border-radius:12px;padding:10px 14px;margin:0 0 12px;background:rgba(61,220,107,.1);border:1px solid rgba(61,220,107,.4);font-size:14px}.nc-msg.err{background:rgba(255,45,58,.1);border-color:rgba(255,45,58,.5)}
+.nc-lay{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 14px}.nc-prev{background:#0b0d14;border-radius:14px;padding:10px;min-height:180px;display:flex;align-items:center;justify-content:center}.nc-prev svg{max-width:100%;max-height:300px;width:100%;height:auto}
+.nc-h{margin-bottom:6px}.nc-row{display:grid;grid-template-columns:20px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}.nc-row i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.4);display:block}
+.nc-row select{grid-column:1/-1}.nc-tot{margin-top:8px;font-size:13.5px}
+.nc-res{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid rgba(255,61,242,.45);border-radius:14px;padding:14px 18px;background:rgba(255,61,242,.06)}
+.nc-res div{display:flex;flex-direction:column}.nc-res b{font-size:clamp(24px,4vw,34px);text-shadow:0 0 14px rgba(255,61,242,.55)}.nc-how{margin:12px 0 0}.nc-how summary{cursor:pointer}
+@media (max-width:760px){.nc-g{grid-template-columns:1fr 1fr}.nc-lay{grid-template-columns:1fr}.nc-res .btn{width:100%}}
+.nc-g input,.nc-g select,.nc-q select,.nc-row select{background:#0a0c14;border:1px solid var(--line);border-radius:12px;padding:11px 12px;color:var(--tx);font:inherit;font-size:16px;width:100%}
+.nc-g input:focus,.nc-g select:focus,.nc-q select:focus,.nc-row select:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 3px rgba(34,229,255,.15)}
+.nc-row select{font-size:14px;padding:8px 10px;margin-top:4px}
