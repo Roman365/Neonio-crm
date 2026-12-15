@@ -370,7 +370,7 @@ const DB={
  collection:k=>({onSnapshot:(n,er)=>F.onSnapshot(F.collection(fs,k),sn=>n({metadata:sn.metadata,docChanges:()=>sn.docChanges().map(c=>({type:c.type,doc:{id:c.doc.id,data:()=>dec(c.doc.data())}}))}),e=>er&&er(nc(e)))}),
  doc:q=>({set:v=>F.setDoc(F.doc(fs,q),enc(v)).catch(e=>{throw nc(e)}),get:()=>F.getDoc(F.doc(fs,q)).then(r=>({data:()=>dec(r.data())})).catch(e=>{throw nc(e)}),delete:()=>F.deleteDoc(F.doc(fs,q)).catch(e=>{throw nc(e)})})};
 window.LEADS={watch:cb=>F.onSnapshot(F.query(F.collection(fs,"leads"),F.orderBy("ts","desc")),sn=>{window.LERR="";cb(sn.docs.map(d=>{const x=d.data();return{...x,id:d.id,ts:x.ts&&x.ts.toMillis?x.ts.toMillis():0}}))},e=>{window.LERR=(e&&e.code)||"error";try{softRender()}catch(x){}}),set:(id,p)=>F.updateDoc(F.doc(fs,"leads",id),p),del:id=>F.deleteDoc(F.doc(fs,"leads",id))};
-window.PUB={watch:(col,cb,er)=>F.onSnapshot(F.collection(fs,col),sn=>cb(sn.docs.map(d=>({...d.data(),id:d.id}))),e=>er&&er(nc(e))),set:(col,id,o)=>F.setDoc(F.doc(fs,col,id),o).catch(e=>{throw nc(e)}),del:(col,id)=>F.deleteDoc(F.doc(fs,col,id)).catch(e=>{throw nc(e)})};
+window.PUB={watch:(col,cb,er)=>F.onSnapshot(F.collection(fs,col),sn=>cb(sn.docs.map(d=>({...d.data(),id:d.id}))),e=>er&&er(nc(e))),set:(col,id,o)=>F.setDoc(F.doc(fs,col,id),o).catch(e=>{throw nc(e)}),upd:(col,id,o)=>F.updateDoc(F.doc(fs,col,id),o).catch(e=>{throw nc(e)}),del:(col,id)=>F.deleteDoc(F.doc(fs,col,id)).catch(e=>{throw nc(e)})};
 const first=new Promise(r=>{const un=U.onAuthStateChanged(auth,u=>{un();r(u)})});
 await first;
 window.__fbRes({DB,user:()=>auth.currentUser,login:(e,p)=>U.signInWithEmailAndPassword(auth,e,p),logout:()=>U.signOut(auth)});
@@ -1692,7 +1692,7 @@ function storePage(){
  const cats=sCats(),q=stQ.toLowerCase(),L=SHOP.items.filter(p=>(!stC||p.cat===stC)&&(!stS||p.sub===stS)&&(!q||[p.name,p.art,p.desc].some(x=>String(x||"").toLowerCase().includes(q)))).sort((a,b)=>(a.ix||0)-(b.ix||0)||String(a.name).localeCompare(String(b.name),"uk"));
  const cc=id=>SHOP.items.filter(p=>p.cat===id).length,cur=cats.find(c=>c.id===stC);
  const err=SHOP.err?`<div class="card bad" style="margin-bottom:14px">Немає доступу до каталогу (${esc(SHOP.err)}). У Firebase → Firestore → Rules вставте правила з файлу firestore.rules у репозиторії.</div>`:"";
- return`<div class="top"><h1>Магазин</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="stnew">+ Новий товар</button><button class="btn g" data-a="stcats">Категорії</button><button class="btn g" data-a="stcfg">Налаштування</button><button class="btn g" data-a="stexp">Експорт CSV</button><button class="btn g" data-a="stimp">Імпорт CSV</button><button class="btn g" data-a="stfromord" title="Додати в каталог популярні вивіски з виконаних замовлень">Додати з замовлень</button></div></div>${err}
+ return`<div class="top"><h1>Магазин</h1><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-a="stnew">+ Новий товар</button><button class="btn g" data-a="stcats">Категорії</button><button class="btn g" data-a="stcfg">Налаштування</button><button class="btn g" data-a="stexp">Експорт CSV</button><button class="btn g" data-a="stimp">Імпорт CSV</button><button class="btn g" data-a="stfromord" title="Додати в каталог популярні вивіски з виконаних замовлень">Додати з замовлень</button><button class="btn g" data-a="stthemes" title="Розкласти товари по підкатегоріях: квіти, краса, їжа, кава, бари, спорт тощо">Розкласти за тематикою</button></div></div>${err}
  <p class="mut" style="margin:0 0 10px">Товари публікуються на сайті на сторінці «Товари» одразу після збереження. Приховані товари на сайті не видно.</p>
  <div class="tools"><button class="chip" data-a="stcat" data-v="" aria-pressed="${!stC}">Усі (${SHOP.items.length})</button>${cats.map(c=>`<button class="chip" data-a="stcat" data-v="${c.id}" aria-pressed="${stC===c.id}">${esc(c.name)} (${cc(c.id)})</button>`).join("")}</div>
  ${cur&&cur.subs.length?`<div class="tools" style="margin-top:6px"><button class="chip" data-a="stsub" data-v="" aria-pressed="${!stS}">Усі підкатегорії</button>${cur.subs.map(x=>`<button class="chip" data-a="stsub" data-v="${x.id}" aria-pressed="${stS===x.id}">${esc(x.name)}</button>`).join("")}</div>`:""}
@@ -1736,11 +1736,43 @@ async function stFromOrders(btn,sel){const N=30,norm=x=>String(x||"").toLowerCas
   if(!img){fail++;continue}
   if(/^data:/.test(img))img=await new Promise(res=>shrink(img,d=>res(d||img),false,800));
   const m=String(o.size||"").match(/(\d+(?:[.,]\d+)?)\s*[хxXХ×]\s*(\d+(?:[.,]\d+)?)/),w=m?num(m[1].replace(",",".")):0,h=m?num(m[2].replace(",",".")):0,pr=w&&h?Math.round(Math.max(2200,-1880+62.93*(w+h))/100)*100:0,out=o.kind==="out";
-  const pn=String(o.name).replace(/\s*\([^)]*\)\s*/g," ").replace(/\s+/g," ").trim()||o.name,p={id:uid(),name:pn,cat:c.id,sub:sub(out?"Вулична реклама":"Внутрішні"),price:pr,old:0,art:"N-"+(o.id||"").slice(0,5).toUpperCase(),st:"order",desc:"LED-неонова вивіска «"+pn+"»"+(w&&h?". Розмір близько "+w+"×"+h+" см":"")+". Виготовимо за вашим макетом: розмір, колір, шрифт і підкладку можна змінити. Гарантія 36 місяців, доставка по всьому світу.",sizes:w&&h?[{name:w+"×"+h+" см",price:pr}]:[],img,imgs:[img,...L.map(x=>x.img).filter(u=>/^https?:/.test(u||"")&&u!==img).filter((u,i,A)=>A.indexOf(u)===i).slice(0,3)],on:true,ix:SHOP.items.length,ts:Date.now()};
+  const pn=String(o.name).replace(/\s*\([^)]*\)\s*/g," ").replace(/\s+/g," ").trim()||o.name,p={id:uid(),name:pn,cat:c.id,sub:sub(stTheme(pn)),price:pr,old:0,art:"N-"+(o.id||"").slice(0,5).toUpperCase(),st:"order",desc:"LED-неонова вивіска «"+pn+"»"+(w&&h?". Розмір близько "+w+"×"+h+" см":"")+". Виготовимо за вашим макетом: розмір, колір, шрифт і підкладку можна змінити. Гарантія 36 місяців, доставка по всьому світу.",sizes:w&&h?[{name:w+"×"+h+" см",price:pr}]:[],img,imgs:[img,...L.map(x=>x.img).filter(u=>/^https?:/.test(u||"")&&u!==img).filter((u,i,A)=>A.indexOf(u)===i).slice(0,3)],on:true,ix:SHOP.items.length,ts:Date.now()};
   try{await put(()=>window.PUB.set("shop",p.id,p));SHOP.items.push(p);n++}catch(e){fail++;if(e&&e.code==="permission_denied"){break}}}
  SHOP.meta=SHOP.meta||{};SHOP.meta.cats=cats;await sMetaPub();
  if(btn){btn.disabled=false;btn.textContent=t0}
  alert("Додано товарів: "+n+(fail?". Не вдалося: "+fail:"")+". Ціни орієнтовні, розраховані за розміром (як у калькуляторі на сайті), їх можна змінити.");render()}
+const STTH=[
+["Кава й кав'ярні",/кав[аиуо]|кохве|кав'ярн|кав’ярн|coffee|cafe|кафе|espresso|latte|bubble|капучин/iu],
+["Квіти й подарунки",/квіт|flower|букет|кульк|balloon|подарун|gift|florist/iu],
+["Краса й б'юті",/краса|красот|б'юті|бюті|beauty|make\s?up|салон|nail|hair|lash|brow|барбер|barber|манікюр|перук|епіляц|масаж|massage|spa\b|спа\b|парфум|parfum|perfume|tattoo|тату|косметик|стриж|візаж|брів|вії/iu],
+["Їжа й фастфуд",/їж|їст|піц|pizza|бургер|burger|шаур|шав[уо]х|kebab|кебаб|sushi|суші|(?<![\p{L}])фрі(?![\p{L}])|fries|криветк|риба|рибн|страв|панкейк|pancake|круасан|croissant|овоч|фрукт|ферм|avocado|авокадо|смачн|смак|ситн|їдальн|food|grill|гриль|вафл|десерт|dessert|морозив|хот-дог|hot-dog|steak|стейк|кухн|булоч|пекар|торт|цукерк|мед\b|м'яс|мяс/iu],
+["Бари й напої",/(?<![\p{L}])(bar|бар)(?![\p{L}])|пиво|beer|квас|лимонад|pina|colada|кальян|hookah|smoke|drinks?\b|cocktail|коктейл|вино|wine|whisk|віскі|(?<![\p{L}])(pub|паб|club|клуб)(?![\p{L}])/iu],
+["Спорт і танці",/fit|фітнес|спорт|gym|yoga|йога|пілатес|pilates|танц|dance|crossfit|кросфіт/iu],
+["Для дітей",/діт|дитяч|kids|baby|іграшк|toy|land\b|ленд|малюк/iu],
+["Розваги й ігри",/ps\s?\d|game|(?<![\p{L}])гра(?![\p{L}])|ігр|room\b|квест|quest|кіно|cinema|фотокабін|photo|караоке|karaoke|vip|billiard|більярд|боулінг/iu],
+["Магазини й одяг",/кросів|взутт|shoes|sneaker|бутік|boutique|ательє|одяг|clothes|магазин|vape|вейп|(?<![\p{L}])(shop|store)(?![\p{L}])|книгарн|книг|книжк|market|маркет|секонд|second\s?hand|сумк|аксесуар/iu],
+["Послуги",/ремонт|repair|адвокат|нотаріус|логопед|юрист|lawyer|студія|майстер\s?клас|курс|школ|навчан|освіт|психолог|страхув|бухгалт|сервіс|service/iu],
+],STFB="Декор і настрій",STORD=["Квіти й подарунки","Краса й б'юті","Їжа й фастфуд","Кава й кав'ярні","Бари й напої","Спорт і танці","Магазини й одяг","Послуги","Для дітей","Розваги й ігри","Декор і настрій"];
+const stTheme=n=>{for(const[t,re]of STTH)if(re.test(String(n||"")))return t;return STFB};
+async function stThemes(btn){const cats=sCats(),c=cats.find(x=>/неонов/i.test(x.name))||cats[0];if(!c){alert("Спершу створіть категорію «Неонові вивіски».");return}
+ c.subs=c.subs||[];const TS=new Set(STORD),todo=SHOP.items.filter(p=>p.cat===c.id&&!TS.has(sSubN(c.id,p.sub)));
+ if(!todo.length){alert("Усі товари цієї категорії вже розкладені за тематикою.");return}
+ const asg=todo.map(p=>({p,t:stTheme(p.name)})),cnt={};asg.forEach(x=>{cnt[x.t]=(cnt[x.t]||0)+1});
+ if(!confirm("Розкласти "+todo.length+" товарів за тематикою:\n"+STORD.filter(t=>cnt[t]).map(t=>t+": "+cnt[t]).join("\n")+"\n\nПідкатегорії створяться автоматично, товари оновляться на сайті.")){return}
+ const t0=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Розкладаю…"}
+ const sid=n=>{let x=c.subs.find(y=>y.name===n);if(!x){x={id:uid(),name:n};c.subs.push(x)}return x.id};
+ STORD.forEach(t=>{if(cnt[t])sid(t)});
+ const ord=n=>{const i=STORD.indexOf(n);return i<0?-1:i};
+ asg.sort((a,b)=>ord(a.t)-ord(b.t)||String(a.p.name).localeCompare(String(b.p.name),"uk"));
+ let n=0,fail=0;
+ for(let i=0;i<asg.length;i++){const{p,t}=asg[i],f={sub:sid(t),ix:ord(t)*1000+i};
+  try{if(window.PUB.upd)await put(()=>window.PUB.upd("shop",p.id,f));else await put(()=>window.PUB.set("shop",p.id,{...p,...f}));Object.assign(p,f);n++}catch(e){fail++;if(e&&e.code==="permission_denied")break}
+  if(btn)btn.textContent="Розкладаю… "+(i+1)+"/"+asg.length}
+ const used=new Set(SHOP.items.filter(p=>p.cat===c.id).map(p=>p.sub));
+ c.subs=c.subs.filter(x=>used.has(x.id)||TS.has(x.name)).sort((a,b)=>{const A=ord(a.name),B=ord(b.name);return (A<0?-1:A)-(B<0?-1:B)});
+ SHOP.meta=SHOP.meta||{};SHOP.meta.cats=cats;await sMetaPub();stC=c.id;stS="";
+ if(btn){btn.disabled=false;btn.textContent=t0}
+ alert("Розкладено товарів: "+n+(fail?". Не вдалося: "+fail:"")+".");render()}
 let STP={q:"",all:false,sel:new Set()};
 const stNorm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),stOImg=o=>LIMG[o.id]||(/^https?:/.test(o.img||"")?o.img:"")||(/^data:/.test(o.img||"")?o.img:""),stHasImg=o=>!!(stOImg(o)||o.imgc);
 function stPickList(){const have=new Set(SHOP.items.map(p=>stNorm(p.name))),q=stNorm(STP.q);
@@ -2144,6 +2176,7 @@ document.addEventListener("click",e=>{
  else if(a==="spimgdel"){(window.__spImgs||[]).splice(+t.dataset.i,1);spGal();return}
  else if(a==="spimgmain"){const L=window.__spImgs||[],i=+t.dataset.i,x=L.splice(i,1)[0];L.unshift(x);spGal();return}
  else if(a==="spimgurl"){const u=($("#sp-imgu").value||"").trim();if(/^https?:\/\//.test(u)){window.__spImgs=window.__spImgs||[];window.__spImgs.push(u);$("#sp-imgu").value="";spGal()}return}
+ else if(a==="stthemes"){stThemes(t);return}
  else if(a==="stfromord"){STP.sel=new Set();stPickSheet();return}
  else if(a==="stpick"){if(STP.sel.has(id))STP.sel.delete(id);else STP.sel.add(id);const l=$("#stp-list");if(l)l.innerHTML=stPickList();const n=$("#stp-n");if(n)n.textContent="Обрано: "+STP.sel.size;return}
  else if(a==="stpall"){STP.all=t.dataset.v==="1";stPickSheet();return}
