@@ -1722,13 +1722,13 @@ function stCatSheet(msg){const cats=sCats();
  <div style="display:flex;gap:6px;margin-top:6px"><input id="scn-new" placeholder="Нова категорія" style="flex:1"><button class="btn" data-a="scadd">+ Додати категорію</button></div><div class="bad" id="sc-m" role="alert" style="min-height:20px">${msg||""}</div><div class="acts"><span></span><button class="btn" data-a="close">Готово</button></div></div>`)}
 function stCfgSheet(){const c=sCfg();openOv(`<div class="sheet" role="dialog" aria-label="Налаштування магазину"><h1>Налаштування магазину</h1><div class="fg" style="grid-template-columns:1fr"><label>Заголовок сторінки<input id="sf-title" value="${esc(c.title)}"></label><label>Вступний текст<textarea id="sf-intro" rows="3">${esc(c.intro)}</textarea></label><label>Текст кнопки замовлення<input id="sf-ord" value="${esc(c.orderText)}"></label></div>
  <label style="display:flex;flex-direction:row;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="sf-pr"${c.showPrice?" checked":""}> Показувати ціни на сайті</label><div class="bad" id="sf-m" role="alert" style="min-height:20px"></div><div class="acts"><span></span><div style="display:flex;gap:8px"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="stcfgsave">Зберегти</button></div></div></div>`)}
-async function stFromOrders(btn,sel,each){const N=30,norm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),done=S.orders.filter(o=>o.name&&norm(o.name).length>1&&(/^https?:/.test(o.img||"")||LIMG[o.id]||o.imgc)),G={};
+async function stFromOrders(btn,sel,each,catName){const N=30,norm=x=>String(x||"").toLowerCase().replace(/\s+/g," ").trim(),done=S.orders.filter(o=>o.name&&norm(o.name).length>1&&(/^https?:/.test(o.img||"")||LIMG[o.id]||o.imgc)),G={};
  const kf=o=>each?o.id:norm(o.name);done.forEach(o=>{(G[kf(o)]=G[kf(o)]||[]).push(o)});
  const have=new Set(SHOP.items.map(p=>norm(p.name))),names=Object.keys(G).filter(k=>each||!have.has(k)),rnd=()=>Math.random()-.5,pref={};let pick;if(sel){sel.forEach(id=>{const o=S.orders.find(x=>x.id===id);if(o)pref[kf(o)]=o.id});pick=names.filter(k=>pref[k])}else pick=names.sort((a,b)=>(G[b].length-G[a].length)||rnd()).slice(0,N);
  if(!pick.length){alert(sel?"Вибрані вивіски вже є в магазині або не мають фото.":"Немає нових вивісок із фото в замовленнях.");return}
  const t0=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Додаю…"}
- const cats=sCats();let c=cats.find(x=>/неонов/i.test(x.name));if(!c){c={id:uid(),name:"Неонові вивіски",subs:[]};cats.push(c)}
- const sub=n=>{let x=c.subs.find(y=>y.name===n);if(!x){x={id:uid(),name:n};c.subs.push(x)}return x.id};
+ const cats=sCats();let c=catName?cats.find(x=>x.name===catName):cats.find(x=>/неонов/i.test(x.name));if(!c){c={id:uid(),name:catName||"Неонові вивіски",subs:[]};cats.push(c)}
+ const sub=n=>{if(catName)return"";let x=c.subs.find(y=>y.name===n);if(!x){x={id:uid(),name:n};c.subs.push(x)}return x.id};
  let n=0,fail=0;
  for(const k of pick){const L=G[k].slice().sort((a,b)=>(b.id===pref[k])-(a.id===pref[k])||String(b.od||"").localeCompare(String(a.od||""))),o=(pref[k]&&L[0].id===pref[k]&&(/^https?:/.test(L[0].img||"")||LIMG[L[0].id]||L[0].imgc)?L[0]:null)||L.find(x=>/^https?:/.test(x.img||""))||L[0];
   let img=/^https?:/.test(o.img||"")?o.img:LIMG[o.id];
