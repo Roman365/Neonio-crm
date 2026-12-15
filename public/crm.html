@@ -1934,7 +1934,7 @@ document.addEventListener("click",e=>{
  else if(a==="leaddel"){if(confirm("Видалити заявку?"))LEADS.del(t.dataset.id).catch(()=>{});return}
  else if(a==="leadord"){const l=(window.LDATA||[]).find(x=>x.id===t.dataset.id);if(!l)return;const A=v=>[].concat(v||[]).filter(Boolean).join(", "),note=[l.description,l.calc&&"Калькулятор: "+l.calc,l.placement&&"Розміщення: "+A(l.placement),l.options&&"Опції: "+A(l.options),l.email&&"Email: "+l.email,l.phone&&"Тел: "+l.phone,l.files&&"Файли: "+A(l.files)].filter(Boolean).join("; ");LEADS.set(t.dataset.id,{status:"done"}).catch(()=>{});view="orders";open("",{name:l.name||("Заявка "+(l.phone||"")),size:l.size||"",cm:note,dv:{country:"Україна",phone:l.phone||"",firstName:l.name||""}});return}
  else if(a==="new"){open();return}
- else if(a==="open"){if(view==="shop"){shopView(id);return}open(id);return}
+ else if(a==="open"){if(view==="shop"||(view==="board"&&eff()==="worker")){shopView(id);return}open(id);return}
  else if(a==="oedit"){open(id);return}
  else if(a==="tmgo"){const o=S.orders.find(x=>x.id===id);if(!o)return;o.tl=o.tl||[];const op=o.tl.find(x=>!x.e);if(op)op.e=new Date().toISOString();else o.tl.push({by:(me&&me.name)||"",s:new Date().toISOString()});trk(o,"Таймер",op?"іде":"зупинено",op?"зупинено":"запущено");save();render();shopView(id);return}
  else if(a==="scop"||a==="scrop"){scrSheet(id);return}
