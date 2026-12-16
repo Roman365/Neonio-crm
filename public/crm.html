@@ -1007,23 +1007,26 @@ const ARTURL="https://neonio.com.ua/crm",qrId=m=>ARTURL+"#m-"+m.id,lbFont='"Inte
 const lbSet=(k,v)=>{const o=lbS();o[k]=Math.max(k==="dpi"?150:k==="m"?0:10,num(v)||LBD[k]);if(k==="m")o.m=Math.min(o.m,20);S.lbl=o;save();return o};
 function lbWrap(g,text,maxW){const words=String(text).split(/\s+/).filter(Boolean),L=[];let cur="";const push=()=>{if(cur){L.push(cur);cur=""}};
  for(const w of words){const t=cur?cur+" "+w:w;if(g.measureText(t).width<=maxW){cur=t;continue}push();if(g.measureText(w).width<=maxW){cur=w;continue}let p="";for(const ch of w){if(g.measureText(p+ch).width>maxW){L.push(p);p=ch}else p+=ch}cur=p}push();return L}
-function lbFit(g,text,maxW,maxH,maxPx,minPx,wt,lh){for(let px=Math.floor(maxPx);px>=minPx;px--){g.font=wt+" "+px+"px "+lbFont;const L=lbWrap(g,text,maxW);if(L.length*px*lh<=maxH)return{px,L}}
+function lbFit(g,text,maxW,maxH,maxPx,minPx,wt,lh){const ws=String(text).split(/\s+/).filter(Boolean);for(const strict of[1,0])for(let px=Math.floor(maxPx);px>=minPx;px--){g.font=wt+" "+px+"px "+lbFont;if(strict&&ws.some(w=>g.measureText(w).width>maxW))continue;const L=lbWrap(g,text,maxW);if(L.length*px*lh<=maxH)return{px,L}}
  g.font=wt+" "+minPx+"px "+lbFont;let L=lbWrap(g,text,maxW);const n=Math.max(1,Math.floor(maxH/(minPx*lh)));if(L.length>n){L=L.slice(0,n);L[n-1]=L[n-1].replace(/.?$/,"…")}return{px:minPx,L}}
-function lbQR(g,text,x,y,box){const M=qrMatrix(text);if(!M)return false;const n=M.length,mp=Math.max(1,Math.floor(box/(n+4))),sz=mp*n,ox=x+Math.floor((box-sz)/2),oy=y+Math.floor((box-sz)/2);g.fillStyle="#fff";g.fillRect(x,y,box,box);g.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(M[r][c])g.fillRect(ox+c*mp,oy+r*mp,mp,mp);return true}
+function lbQR(g,text,x,y,box){const M=qrMatrix(text);if(!M)return false;const n=M.length,mp=Math.max(1,Math.floor(box/(n+2))),sz=mp*n,ox=x+Math.floor((box-sz)/2),oy=y+Math.floor((box-sz)/2);g.fillStyle="#fff";g.fillRect(x,y,box,box);g.fillStyle="#000";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(M[r][c])g.fillRect(ox+c*mp,oy+r*mp,mp,mp);return true}
 function lbCapt(g,t,cx,y,maxW,px){let s=px;g.font="600 "+s+"px "+lbFont;while(s>6&&g.measureText(t).width>maxW){s--;g.font="600 "+s+"px "+lbFont}g.textAlign="center";g.fillText(t,cx,y);g.textAlign="left"}
 function lbCanvas(m,o,dpi){
  const px=dpi/25.4,W=Math.round(o.w*px),H=Math.round(o.h*px),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#000";g.textBaseline="top";
- const mg=Math.round(o.m*px),X0=mg,Y0=mg,CW=W-2*mg,CH=H-2*mg,url=supUrl(m),q1=o.q1!==false,q2=o.q2!==false&&!!url,nq=(q1?1:0)+(q2?1:0),gp=Math.round(2.5*px),cp=Math.max(7,Math.round(2.3*px)),capH=Math.round(cp*1.5),wide=o.w>=o.h*1.5;
+ const mg=Math.round(o.m*px),X0=mg,Y0=mg,CW=W-2*mg,CH=H-2*mg,url=supUrl(m),q1=o.q1!==false,q2=o.q2!==false&&!!url,nq=(q1?1:0)+(q2?1:0),gp=Math.round(2.5*px),wide=o.w>=o.h*1.2,cp=wide?Math.max(6,Math.round(1.9*px)):Math.max(7,Math.round(2.3*px)),capH=Math.round(cp*(wide?1.4:1.5));
  const items=[];if(q1)items.push([qrId(m),"Позиція на складі"]);if(q2)items.push([url,"Сайт постачальника"]);
  let box=0,tx=X0,tw=CW,th=CH;
- if(nq){if(wide){box=Math.min(CH-capH,Math.floor((CW*.55-gp*(nq-1))/nq));tw=CW-nq*box-nq*gp}else{box=Math.min(Math.floor((CW-gp*(nq-1))/nq),Math.floor(CH*.52)-capH);th=CH-box-capH-gp}}
+ let colW=0,sg=Math.round(1.2*px);
+ if(nq){if(wide){colW=Math.floor(CW*.3);box=Math.max(10,Math.min(colW,Math.floor((CH-nq*capH-(nq-1)*sg)/nq)));tw=CW-colW-gp}else{box=Math.min(Math.floor((CW-gp*(nq-1))/nq),Math.floor(CH*.52)-capH);th=CH-box-capH-gp}}
  const art=m.art?"Арт. "+m.art:"",ref=Math.min(W,H);
  const nameMax=Math.max(10,ref*(wide?.16:.1)),artPx=Math.max(8,Math.round(Math.min(ref*.062,nameMax*.62))),artH=art?Math.round(artPx*1.5):0;
  const f=lbFit(g,m.name||"",tw,Math.max(10,th-artH-(art?Math.round(gp*.6):0)),nameMax,Math.max(9,Math.round(1.6*px)),"800",1.12);
  g.font="800 "+f.px+"px "+lbFont;g.fillStyle="#000";f.L.forEach((l,i)=>g.fillText(l,tx,Y0+Math.round(i*f.px*1.12)));
  if(art){g.font="700 "+artPx+'px "SFMono-Regular",Consolas,"Courier New",monospace';let s=artPx;while(s>7&&g.measureText(art).width>tw){s--;g.font="700 "+s+'px "SFMono-Regular",Consolas,"Courier New",monospace'}g.fillText(art,tx,Y0+Math.round(f.L.length*f.px*1.12+gp*.6))}
- if(nq){const tot=nq*box+(nq-1)*gp;let qx=wide?X0+CW-tot:X0+Math.round((CW-tot)/2),qy=wide?Y0+Math.round((CH-box-capH)/2):Y0+CH-box-capH;
+ if(nq&&wide){const tot=nq*(box+capH)+(nq-1)*sg,qx=X0+CW-colW+Math.round((colW-box)/2),y0=Y0+Math.round((CH-tot)/2);
+  items.forEach(([t,cap],i)=>{const y=y0+i*(box+capH+sg);lbQR(g,t,qx,y,box);g.fillStyle="#000";lbCapt(g,cap,X0+CW-colW/2,y+box+Math.round(capH*.1),colW,cp)})}
+ else if(nq){const tot=nq*box+(nq-1)*gp;let qx=X0+Math.round((CW-tot)/2),qy=Y0+CH-box-capH;
   items.forEach(([t,cap],i)=>{const x=qx+i*(box+gp);lbQR(g,t,x,qy,box);g.fillStyle="#000";lbCapt(g,cap,x+box/2,qy+box+Math.round(capH*.12),box,cp)})}
  return c}
 const jpgOf=c=>{const d=c.toDataURL("image/jpeg",.95),b=atob(d.slice(23)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
