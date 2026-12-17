@@ -552,7 +552,7 @@ const NEOMAT=()=>{const out=[];let i=0;NEOD.forEach(([cat0,pre,items])=>{items.f
  const strip=cat.startsWith("Світлодіодна стрічка"),dif=/^Силіконовий \d+ мм світлорозсіювач/.test(name);
  const m={id:"n"+(i++),cat,name,unit:"шт",qty:0,min:0,price:n(f[3]),art,mo:+f[2]||1,t,av:f[10]!=="немає"};
  if(/^(Світлодіодна стрічка|LED - гнучка|Негнучка|Лінзовані|Флекс неон)/.test(cat0)||dif||/^Гнучкий силіконовий профіль/.test(name))m.unit="м";
- if(strip){m.led=1;m.tk=ledTok(name);m.vt=+((cat.match(/(\d+)В/)||name.match(/(\d+)\s*В/)||[])[1]||12);m.stp=/^1 см/.test(name)?"1":"*"}
+ if(strip){m.led=1;m.tk=ledTok(name);m.vt=+((cat.match(/(\d+)В/)||name.match(/(\d+)\s*В/)||[])[1]||12);m.stp=/^1\s*см/i.test(name)?"1":"*"}
  if(strip&&m.tk){const nn=ledName(m,m.name);if(nn)m.name=nn;m.sn=1}
  if(dif){m.dt=+name.match(/^Силіконовий (\d+)/)[1];m.tk=ledTok(name)}
  if(PSUCATS.includes(cat)){const p=psuInfo(m);if(p)Object.assign(m,p)}
@@ -562,8 +562,8 @@ function neoMigrate(){
  const cc=S.calc||{};Object.keys(cc).forEach(k=>{if(cc[k]&&typeof cc[k]==="object"&&cc[k].l)cc[k].l={}});
  S.matv=7;
  (S.orders||[]).forEach(o=>{o.volt=o.volt||12;o.step=o.step||"1";o.wl=[];o.mats=[];o.cols=colsFromText(o.color||"",o.step,o.volt);if(o.st!=="done"){o.wo=false;o.mats=suggest(o)}})}
-const stepOf=m=>m.stp==="1"?"1":"*";
-const stepOk=(m,st)=>m.stp!=="1"||String(st||"1")==="1";
+const is1=m=>m.stp==="1"||/(^|[^\d.,])1\s*см(?![\wа-яіїєґ])/i.test(m.name||""),stepOf=m=>is1(m)?"1":"*";
+const stepOk=(m,st)=>!is1(m)||String(st||"1")==="1";
 const wpOf=m=>/вологозахищ|IP\s?6[5-8]/i.test((m.cat||"")+" "+(m.name||""));
 const ledList=k=>S.mats.filter(m=>m.led&&m.tk&&!m.arch&&(!k||wpOf(m)===(k==="out")));
 const ledFor=(tk,st,v,k)=>{let L=ledList(k).filter(x=>x.tk===tk&&stepOk(x,st));if(!L.length)L=ledList().filter(x=>x.tk===tk&&stepOk(x,st));return L.find(x=>(x.vts&&x.vts.length?x.vts:[x.vt]).includes(num(v)||12))||L[0]};
@@ -585,7 +585,7 @@ const TEMPRE=/\d{3,5}(?:\s*[KКk])?(?:\s*[-–]\s*\d{3,5})?\s*[KКk]\+?/;
 function ledName(m,old){if(!m.tk)return"";const segs=String(old).split(/\.\s+/);let seg="";for(let i=segs.length-1;i>=0;i--)if(ledTok(segs[i])===m.tk){seg=segs[i];break}if(!seg)return"";
  seg=seg.replace(/2[.,]5\s*см\.?/gi,"");const temp=(seg.match(TEMPRE)||[""])[0].replace(/\s+/g,"").replace(/[КкKk]/g,"K");
  let col=m.tk==="RGB"?(/RGBW/i.test(old)?"RGBW":"RGB"):seg.replace(TEMPRE,"").replace(/^(новий|насичений)\s+/i,"").replace(/^насичений\s+/i,"").trim().replace(/ева$/,"евий").replace(/она$/,"оний").replace(/^./,c=>c.toUpperCase());
- if(!col)return"";const keep=temp&&(m.tk==="WW"||m.tk==="NW"||/чист/i.test(seg)),step=m.stp==="1"?"1см":"2.5см";
+ if(!col)return"";const keep=temp&&(m.tk==="WW"||m.tk==="NW"||/чист/i.test(seg)),step=is1(m)?"1см":"2.5см";
  const ex=[/110\s*д\/м/.test(old)&&"110 д/м",/60\s*діодів\/м/.test(old)&&"60 д/м",/адресн/i.test(old)&&"адресна",/ws2812/i.test(old)&&"Ws2812",/вологозахищ/i.test(old)&&"вологозахищена",(old.match(/IP\s*(\d+)/)||[])[1]&&"IP"+old.match(/IP\s*(\d+)/)[1]].filter(Boolean);
  return m.tk+"-"+col+(keep&&m.tk!=="NW"?" "+temp:"")+" "+step+(keep&&m.tk==="NW"?" "+temp:"")+" LED стрічка "+m.vt+" В"+(ex.length?" "+ex.join(" "):"")}
 const dedupStep=n=>{let k=0;return String(n).replace(/2[.,]5\s*см\.?/gi,s=>k++?"":s).replace(/\s{2,}/g," ").replace(/\s+([.,])/g,"$1").trim()};
@@ -735,7 +735,7 @@ const rateAsm=o=>o&&o.kind==="out"?(num(S.rates.asmOut)||40):num(S.rates.asm);
 const asmOf=o=>num(o.asm)||num(o.e)*rateAsm(o);
 const okCols=o=>(o.cols||[]).filter(c=>S.mats.some(x=>x.id===c.mid));
 function kindCols(o){const k=o.kind==="out"?"out":"in",L=ledList(k);(o.cols||[]).forEach(c=>{const m=S.mats.find(x=>x.id===c.mid);if(!m||!m.led||wpOf(m)===(k==="out"))return;const q=L.filter(x=>x.tk===m.tk&&stepOk(x,o.step)),n=q.find(x=>x.vt===m.vt)||q[0];if(n)c.mid=n.id});specOf(o);return o}
-function specOf(o){const m=okCols(o).map(c=>S.mats.find(x=>x.id===c.mid));if(m.length){o.volt=m[0].vt||12;o.step=m[0].stp==="1"?"1":"2.5"}return o}
+function specOf(o){const m=okCols(o).map(c=>S.mats.find(x=>x.id===c.mid));if(m.length){o.volt=m[0].vt||12;o.step=is1(m[0])?"1":"2.5"}return o}
 const orderPower=o=>{const C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0);let w=0,m=0;C.forEach(c=>{const it=S.mats.find(x=>x.id===c.mid);if(!it)return;const cm=num(c.cm)>0?num(c.cm):tot/C.length;m+=cm/100;w+=cm/100*wOf(it)});return{m:Math.round(m*100)/100,w:Math.round(w*10)/10}};
 const pwInfo=o=>{const P=orderPower(o);if(!(P.w>0))return null;const V=num(o.volt)||12,need=Math.round(P.w*resK()*10)/10,pl=psuPlan(need,V);return{P,V,need,pl}};
 const pwEst=o=>{const P=orderPower(o);if(P.w>0)return{w:P.w,m:P.m,est:false};const m=num(o.len)/100;return m>0?{w:Math.round(m*num(S.wpm||8)*10)/10,m:Math.round(m*100)/100,est:true}:null};
@@ -812,7 +812,7 @@ function suggest(o){
  const C=okCols(o),tot=num(o.len)||C.reduce((a,c)=>a+num(c.cm),0),parts=[];
  if(C.length)C.forEach(c=>{const cm=num(c.cm)>0?num(c.cm):tot/C.length;if(cm>0&&S.mats.some(x=>x.id===c.mid))parts.push({mid:c.mid,cm})});
  else if(toks.length&&tot>0)toks.forEach(tk=>{const m=ledFor(tk,o.step,o.volt,o.kind==="out"?"out":"in");if(m)parts.push({mid:m.id,cm:tot/toks.length})});
- parts.forEach(p=>{const it=S.mats.find(x=>x.id===p.mid),st=it&&it.stp==="1"?1:parseFloat(o.step||"1");out.push({mid:p.mid,q:Math.round(Math.ceil(p.cm/st-1e-9)*st*10)/1000})});
+ parts.forEach(p=>{const it=S.mats.find(x=>x.id===p.mid),st=it&&is1(it)?1:parseFloat(o.step||"1");out.push({mid:p.mid,q:Math.round(Math.ceil(p.cm/st-1e-9)*st*10)/1000})});
  const strip=out.reduce((a,r)=>a+r.q,0);
  out.push(...difRows(o,parts,tot).filter(r=>r.mid));
  if(/пульт з додатком/.test(k))addA("ДІМ-03",1);else if(/пульт/.test(k))addA("ДІМ-01",1);
@@ -1346,7 +1346,7 @@ function ordLabel(o,dpi){const W_=100,H_=100,px=dpi/25.4,W=Math.round(W_*px),H=M
  const cap=Math.max(1,Math.floor(ah/(fp*1.2)));if(lines.length>cap){lines=lines.slice(0,cap);let t=lines[cap-1];g.font="700 "+fp+"px "+lbFont;while(t.length>1&&g.measureText(t+"…").width>aw)t=t.slice(0,-1);lines[cap-1]=t+"…"}
  g.font="700 "+fp+"px "+lbFont;g.fillStyle="#000";g.textAlign="left";lines.forEach((t,i)=>{g.fillText(t,mg,y0+i*Math.round(fp*1.2))});return c}
 function ordLabelSheet(id){const o=S.orders.find(x=>x.id===id);if(!o)return;const c=ordLabel(o,300);openOv(`<div class="sheet" role="dialog" aria-label="Етикетка"><h1>Етикетка: ${esc(o.name)}</h1><img src="${c.toDataURL("image/png")}" alt="Етикетка" style="width:100%;border:1px solid var(--ln);border-radius:8px;background:#fff"><p class="mut" style="margin:8px 0">100×100 мм. QR відкриває картку цього замовлення в CRM.</p><div class="bad" id="ol-m" role="status" style="min-height:20px"></div><div class="acts"><button class="btn g" data-a="scback" data-id="${id}">Назад</button><button class="btn g" data-a="olpdf" data-id="${id}">Зберегти PDF</button><button class="btn" data-a="olprn" data-id="${id}">🖨 Друк</button></div></div>`)}
-const lsStp=m=>m.stp==="1"?1:2.5,lsQ=(cm,m)=>Math.round(Math.ceil(cm/lsStp(m)-1e-9)*lsStp(m)*10)/1000;
+const lsStp=m=>is1(m)?1:2.5,lsQ=(cm,m)=>Math.round(Math.ceil(cm/lsStp(m)-1e-9)*lsStp(m)*10)/1000;
 const cmpGrp=m=>PSUCATS.includes(m.cat)?"psu":m.cat;
 function cmpSheet(id,i){const o=S.orders.find(x=>x.id===id);if(!o)return;const L=(o.wo?o.wl:o.mats)||[],add=i<0,r=add?null:L[i],cur=add?null:S.mats.find(x=>x.id===r.mid);if(!add&&(!cur||cur.led))return;
  const f=v=>(Math.round(num(v)*100)/100).toLocaleString("uk-UA"),ps=add||PSUCATS.includes(cur.cat),
@@ -1354,7 +1354,7 @@ function cmpSheet(id,i){const o=S.orders.find(x=>x.id===id);if(!o)return;const L
  ids=new Set(A.map(m=>m.id)),O=S.mats.filter(m=>!m.led&&!m.arch&&!ids.has(m.id)),cats=[...new Set(O.map(m=>m.cat||"Інше"))].sort((a,b)=>(PSUCATS.includes(b)-PSUCATS.includes(a))||a.localeCompare(b,"uk")),
  sel=`<label class="w" style="display:block;margin-top:10px">${add?"Що додати":"Або інше, з будь-якої категорії"}<select id="cm-o" style="font-size:16px;min-height:48px"><option value="">${add?"— оберіть —":"— не міняти на інше —"}</option>${cats.map(c=>`<optgroup label="${esc(c)}">${O.filter(m=>(m.cat||"Інше")===c).sort((a,b)=>((a.pw||0)-(b.pw||0))||a.name.localeCompare(b.name,"uk")).map(m=>`<option value="${m.id}">${esc(m.name)} · на складі ${f(m.qty)} ${esc(m.unit||"")}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
  openOv(`<div class="sheet" role="dialog" aria-label="${add?"Додати комплектуюче":"Змінити комплектуюче"}"><h1>${add?"Додати комплектуюче":(ps?"Блок живлення":"Комплектуюче")}: ${esc(o.name||"")}</h1>${add?`<p class="mut" style="margin:0 0 6px">Додайте зайвий блок живлення чи інше комплектуюче до замовлення.${o.wo?" Воно спишеться зі складу.":""}</p>`:`<p class="mut" style="margin:0 0 6px">Зараз: <b style="color:var(--ink)">${esc(cur.name)}</b> · ${f(r.q)} ${esc(cur.unit||"")}${o.wo?". Матеріали вже списані зі складу, тож склад перерахується автоматично.":""}</p>`}<div id="cm-f">${A.map(m=>`<label class="lsopt"><input type="radio" name="cm-m" value="${m.id}"${m.id===cur.id?" checked":""}><span>${esc(m.name)}<small>${m.pw?m.pw+" Вт · ":""}${m.pv?m.pv+" В · ":""}на складі ${f(m.qty)} ${esc(m.unit||"")}${m.id===cur.id?" · зараз у замовленні":""}</small></span></label>`).join("")}${sel}<label class="w" style="display:block;margin-top:10px">Скільки<input id="cm-q" type="number" min="0" step="any" inputmode="decimal" value="${add?1:num(r.q)}" style="font-size:20px;min-height:52px"></label></div><div class="bad" id="cm-e" role="alert" style="min-height:20px"></div><div class="acts"><button class="btn g" data-a="scback" data-id="${id}">Назад</button><button class="btn" data-a="cmpsave" data-id="${id}" data-i="${i}">Зберегти</button></div></div>`)}
-function colRows(o){const can=o.st!=="done"&&!o.wo;return(o.cols||[]).map((c,ci)=>({c,ci,m:S.mats.find(x=>x.id===c.mid)})).filter(x=>x.m).map(({c,ci,m})=>`<div class="svcol">${dotOf(m)}<div class="svcn"><b>${esc(m.name)}</b><small>${esc(colName(c.mid))}${m.stp?" · крок "+(lsStp(m)===1?"1 см":"2,5 см"):""}</small></div>${can?`<button class="btn g svled" data-a="colsw" data-id="${o.id}" data-i="${ci}">⇄ Змінити LED-стрічку</button>`:""}</div>`).join("")+(/RGB/i.test(o.color||"")?'<div class="mut">RGB</div>':"")}
+function colRows(o){const can=o.st!=="done"&&!o.wo;return(o.cols||[]).map((c,ci)=>({c,ci,m:S.mats.find(x=>x.id===c.mid)})).filter(x=>x.m).map(({c,ci,m})=>`<div class="svcol">${dotOf(m)}<div class="svcn"><b>${esc(m.name)}</b><small>${esc(colName(c.mid))}${m.led?" · крок "+(lsStp(m)===1?"1 см":"2,5 см"):""}</small></div>${can?`<button class="btn g svled" data-a="colsw" data-id="${o.id}" data-i="${ci}">⇄ Змінити LED-стрічку</button>`:""}</div>`).join("")+(/RGB/i.test(o.color||"")?'<div class="mut">RGB</div>':"")}
 function colSheet(id,ci){const o=S.orders.find(x=>x.id===id);if(!o)return;const c=(o.cols||[])[ci],cur=c&&S.mats.find(x=>x.id===c.mid);if(!cur)return;
  const lo=m=>lsStp(m)===1?"крок 1 см":"крок 2,5 см",f=v=>(Math.round(num(v)*100)/100).toLocaleString("uk-UA"),
  A=S.mats.filter(m=>m.led&&!m.arch&&m.tk===cur.tk&&wpOf(m)===wpOf(cur)).sort((a,b)=>(b.id===cur.id)-(a.id===cur.id)||(lsStp(a)-lsStp(b))||((a.vt||12)-(b.vt||12))),ids=new Set(A.map(m=>m.id)),O=S.mats.filter(m=>m.led&&!m.arch&&!ids.has(m.id)).sort((a,b)=>String(TKN[a.tk]||a.tk||"").localeCompare(String(TKN[b.tk]||b.tk||""),"uk")||(lsStp(a)-lsStp(b))||a.name.localeCompare(b.name,"uk"));
@@ -2095,7 +2095,7 @@ document.addEventListener("click",e=>{
  else if(a==="colsave"){const o=S.orders.find(x=>x.id===id);if(!o)return;const ci=+t.dataset.i,c=(o.cols||[])[ci],old=c&&S.mats.find(x=>x.id===c.mid),so=$("#cs-o"),ck=document.querySelector('input[name="cs-m"]:checked'),pick=so&&so.value?so.value:(ck?ck.value:""),nm=pick&&S.mats.find(x=>x.id===pick);
   if(!old||!nm){return}if(nm.id===old.id){shopView(id);return}if(o.wo){const er=$("#cs-e");if(er)er.textContent="Матеріали вже списані: змініть стрічку в блоці «Списано зі складу».";return}
   c.mid=nm.id;(o.mats||[]).forEach(r=>{if(r.mid===old.id){r.mid=nm.id;if(lsStp(nm)!==lsStp(old))r.q=lsQ(num(r.q)*100,nm)}});
-  o.step=nm.stp==="1"?"1":"2.5";if(nm.vt)o.volt=nm.vt;
+  o.step=is1(nm)?"1":"2.5";if(nm.vt)o.volt=nm.vt;
   const tx=old.name+" → "+nm.name;trk(o,"LED-стрічка (цех)",old.name,nm.name);o.wcl=[...(o.wcl||[]),{by:(me&&me.name)||"",at:new Date().toISOString(),t:"Змінив LED-стрічку: "+tx}];save();render();shopView(id);return}
  else if(a==="ledsave"){const o=S.orders.find(x=>x.id===id),er=$("#ls-e");if(!o)return;const i=+t.dataset.i,L=(o.wo?o.wl:o.mats)||[],r=L[i],old=r&&S.mats.find(x=>x.id===r.mid),ck=document.querySelector('input[name="ls-m"]:checked'),nm=ck&&S.mats.find(x=>x.id===ck.value),q=Math.round(num($("#ls-q").value)*1000)/1000;
   if(!old||!nm){return}if(!(q>0)){er.textContent="Вкажіть, скільки метрів.";return}
@@ -2105,7 +2105,7 @@ document.addEventListener("click",e=>{
    old.qty=Math.round((old.qty+oq)*100)/100;S.log.push({id:uid(),mid:old.id,d:today(),q:oq,ord:o.id,cm:"Повернено: заміна LED у цеху"});
    nm.qty=Math.round((nm.qty-q)*100)/100;S.log.push({id:uid(),mid:nm.id,d:today(),q:-q,ord:o.id,cm:"Списано: заміна LED у цеху"});o.wl[i]={mid:nm.id,q}}
   const rm=(o.mats||[]).find(x=>x.mid===old.id);if(rm){rm.mid=nm.id;rm.q=q}else if(!o.wo&&o.mats[i]){o.mats[i]={...o.mats[i],mid:nm.id,q}}
-  (o.cols||[]).forEach(c=>{if(c.mid===old.id)c.mid=nm.id});o.step=nm.stp==="1"?"1":"2.5";if(nm.vt)o.volt=nm.vt;
+  (o.cols||[]).forEach(c=>{if(c.mid===old.id)c.mid=nm.id});o.step=is1(nm)?"1":"2.5";if(nm.vt)o.volt=nm.vt;
   const tx=old.name+" "+oq+" м → "+nm.name+" "+q+" м";trk(o,"LED-стрічка (цех)",old.name+" "+oq+" м",nm.name+" "+q+" м");
   o.wcl=[...(o.wcl||[]),{by:(me&&me.name)||"",at:new Date().toISOString(),t:"Змінив LED-стрічку: "+tx}];save();render();shopView(id);return}
  else if(a==="scback"){shopView(id);return}
@@ -2152,7 +2152,7 @@ document.addEventListener("click",e=>{
   if(has.length){O.cols=O.cols.filter(c=>mt(c)!==tk)}else{const m=ledFor(tk,O.step,O.volt,O.kind==="out"?"out":"in");if(!m)return;const e=O.cols.find(c=>!c.mid);if(e){e.mid=m.id;e.auto=1}else O.cols.push({mid:m.id,cm:0,auto:1});specOf(O)}
   const len=num(O.len),au=O.cols.filter(c=>c.auto),man=O.cols.filter(c=>!c.auto).reduce((a,c)=>a+num(c.cm),0);if(len>0&&au.length){const each=Math.max(0,Math.round((len-man)/au.length));au.forEach(c=>c.cm=each)}
   crows();return}
- else if(a==="ctk"){const i=+t.dataset.i,c=D.o.cols[i],cur=S.mats.find(x=>x.id===c.mid);if(!cur||cur.tk!==t.dataset.tk){const same=cur&&ledList(D.o.kind==="out"?"out":"in").find(x=>x.tk===t.dataset.tk&&x.vt===cur.vt&&x.stp===cur.stp),m=same||ledFor(t.dataset.tk,D.o.step,D.o.volt,D.o.kind==="out"?"out":"in");if(m){c.mid=m.id;specOf(D.o);crows()}}return}
+ else if(a==="ctk"){const i=+t.dataset.i,c=D.o.cols[i],cur=S.mats.find(x=>x.id===c.mid);if(!cur||cur.tk!==t.dataset.tk){const same=cur&&ledList(D.o.kind==="out"?"out":"in").find(x=>x.tk===t.dataset.tk&&x.vt===cur.vt&&is1(x)===is1(cur)),m=same||ledFor(t.dataset.tk,D.o.step,D.o.volt,D.o.kind==="out"?"out":"in");if(m){c.mid=m.id;specOf(D.o);crows()}}return}
  else if(a==="cdel"){D.o.cols.splice(+t.dataset.i,1);crows();return}
  else if(a==="oset"){optSheet();return}
  else if(a==="octog"){optCollect();const c=S.opts[+t.dataset.i];ocCol.has(c.id)?ocCol.delete(c.id):ocCol.add(c.id);optSheet();return}
@@ -2682,7 +2682,7 @@ function ncSheet(){const c=S.nc||{},d={nc:"#ff0000",cc:"#000000",nl:"neon,нео
  <p class="mut" style="font-size:12.5px;margin-top:8px">Лінії інших кольорів чи шарів клієнт може віднести до неону або контуру вручну на сайті. Макет клієнта (до 350 КБ) приходить із заявкою: у «Заявки» біля заявки є кнопка «⬇ Макет».</p>
  <div id="nc-m" class="mut" role="status" style="min-height:20px;margin-top:6px"></div>
  <div class="acts"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="ncsave">Зберегти й опублікувати</button></div></div>`)}
-function vzSheet(msg){const c=vzC(),src=c.src!==0,sn=vzSnap(),ex=vzPriceQ(sn,{},{len:3,w:60,h:30,el:5,base:true}),pr=(f)=>{const m=S.mats.find(f);return m?num(m.price):0},strip=pr(m=>!m.arch&&m.led&&m.stp==="1"&&m.tk==="WW")||pr(m=>!m.arch&&m.led&&m.stp==="1"),sil=pr(m=>!m.arch&&m.dt===6&&m.tk==="W")||pr(m=>!m.arch&&m.dt===6),ac=S.mats.filter(m=>!m.arch&&(m.cat==="Акрил"||/^(литий |монолітний )?акрил/i.test(m.name))&&!/клей|фарб|ліпк|стрічк/i.test(m.name)&&/лист|шт/i.test(m.unit||"")&&num(m.price)>0),acs=ac.find(m=>m.id===c.ac)||ac.find(m=>/прозор/i.test(m.name))||ac[0],acm=acs?num(acs.price)/num(c.area||2.98):0,f=x=>money(Math.round(x*100)/100);
+function vzSheet(msg){const c=vzC(),src=c.src!==0,sn=vzSnap(),ex=vzPriceQ(sn,{},{len:3,w:60,h:30,el:5,base:true}),pr=(f)=>{const m=S.mats.find(f);return m?num(m.price):0},strip=pr(m=>!m.arch&&m.led&&is1(m)&&m.tk==="WW")||pr(m=>!m.arch&&m.led&&m.stp==="1"),sil=pr(m=>!m.arch&&m.dt===6&&m.tk==="W")||pr(m=>!m.arch&&m.dt===6),ac=S.mats.filter(m=>!m.arch&&(m.cat==="Акрил"||/^(литий |монолітний )?акрил/i.test(m.name))&&!/клей|фарб|ліпк|стрічк/i.test(m.name)&&/лист|шт/i.test(m.unit||"")&&num(m.price)>0),acs=ac.find(m=>m.id===c.ac)||ac.find(m=>/прозор/i.test(m.name))||ac[0],acm=acs?num(acs.price)/num(c.area||2.98):0,f=x=>money(Math.round(x*100)/100);
  openOv(`<div class="sheet" role="dialog" aria-label="Візуалізатор сайту"><h1>Візуалізатор сайту: ціни</h1><p class="mut" style="font-size:13px">Ціна для клієнта = фіксована частина + довжина неону (м) × ціна метра + площа підкладки (м²) × ціна акрилу + контур порізки підкладки (м) × ціна порізки, але не менше мінімальної. Довжину неону візуалізатор рахує сам (периметр літер ÷ 2).</p>
  <div class="card" style="margin:8px 0;padding:10px 12px;font-size:13px"><label style="display:flex;flex-direction:row;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink)"><input type="checkbox" id="vz-src"${src?" checked":""} style="margin-top:3px"><span><b>Рахувати за калькулятором «Неон на підложці»</b> (рекомендовано): ціна на сайті = та сама, що в калькуляторі CRM (матеріали зі складу, блок живлення, порізка, робота, менеджер, націнка ${num(sn.mk)}%). Тип неону й основу клієнт може обрати на сайті, якщо вони не приховані в калькуляторі.<br><span class="mut">Приклад: 60×30 см, неон 3 м, 5 елементів → <b>${money(Math.round(ex))}</b>. Ціни беруться зі складу на момент натискання «Зберегти й опублікувати»: після зміни цін на складі натисніть ще раз. Поля нижче (ціна метра, фіксована частина тощо) діють лише коли галочку вимкнено; мінімальна ціна й вилка діють завжди.</span></span></label></div>
  <div class="card" style="margin:8px 0;padding:10px 12px;font-size:13px"><b>Собівартість зі складу</b><br>Неон 1 см + силікон 6 мм: <b>${f(strip+sil)}/м</b> (стрічка ${f(strip)} + силікон ${f(sil)})<br>${acs?`Акрил «${esc(acs.name)}»: ${f(acm)}/м² (лист ${f(num(acs.price))}, площа ${num(c.area)} м²)`:"Акрил у складі не знайдено"}</div>
