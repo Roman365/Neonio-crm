@@ -3046,7 +3046,7 @@ const tgLead=x=>{const sk=new Set(["id","page","form","status","ts","files","web
 const tgLastSt=o=>{const H=(o.hist||[]).filter(h=>h.f==="Статус");return H.length?H[H.length-1]:null},
  tgIdle=o=>{const h=tgLastSt(o),t=h?h.t:(o.od?new Date(o.od).getTime():0);return t?Math.floor((Date.now()-t)/864e5):0},
  tgNm=o=>tgE(o.name||"без назви"),
- tgLn=o=>"• "+tgNm(o)+(o.dl?" — до "+fd(o.dl):""),
+ tgLn=o=>"• "+(o.id&&/^[a-z0-9]+$/i.test(o.id)?'<a href="'+ordUrl(o)+'">'+tgNm(o)+"</a>":tgNm(o))+(o.dl?" — до "+fd(o.dl):""),
  tgPackL=()=>S.orders.filter(o=>o.st==="pack").sort((a,b)=>tgIdle(b)-tgIdle(a)),
  tgStuckL=()=>S.orders.filter(o=>o.st!=="done"&&o.dl&&dd(o.dl)<=2&&tgIdle(o)>=3).sort((a,b)=>a.dl.localeCompare(b.dl)),
  tgDays=n=>n+" дн.",
