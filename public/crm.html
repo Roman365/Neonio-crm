@@ -2400,7 +2400,15 @@ document.addEventListener("click",e=>{
  else if(a==="delw"){S.workers=S.workers.filter(w=>w!==t.dataset.v)}
  else if(a==="imp"){D={o:null};const ov=$("#ov");ov.className="on";ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Імпорт"><h1>Імпорт з таблиці</h1><p class="mut">Виділіть у Google Таблиці рядки замовлень, починаючи зі стовпця «Назва», скопіюйте (Ctrl+C) і вставте сюди. Порядок стовпців має збігатися з вашою таблицею. Зображення не переносяться, їх можна додати в картці замовлення.</p><textarea id="imp" style="min-height:220px" aria-label="Дані з таблиці"></textarea><div class="acts" style="margin-top:12px"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="run">Імпортувати</button></div></div>`;return}
  else if(a==="run"){runImport($("#imp").value);return}
- else if(a==="data"){D={o:null};const ov=$("#ov");ov.className="on";ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Дані"><h1>Дані</h1><p class="mut">${SYNC==="on"?"Дані зберігаються на сервері й однакові на всіх пристроях. Резервна копія нижче — лише про всяк випадок.":"Дані зберігаються лише в цьому браузері. Скопіюйте резервну копію й збережіть її в нотатках або файлі."}</p>${SYNC==="on"?`<div class="acts" style="margin-bottom:12px"><button class="btn g" data-a="imgimp">Завантажити картинки з файлу</button> <button class="btn g" data-a="stockimp">Оновити склад і налаштування з файлу</button></div>`:""}${imgBlock()}<label class="mut">Резервна копія<textarea id="bk" readonly style="min-height:120px">${esc(JSON.stringify(S))}</textarea></label><label class="mut" style="display:block;margin-top:12px">Відновити з копії<textarea id="rs" style="min-height:80px"></textarea></label><div class="acts" style="margin-top:12px"><button class="btn g" data-a="restore">Відновити</button><button class="btn g" data-a="demo">Завантажити дані з таблиці заново</button><button class="btn d" data-a="clearall">Видалити всі замовлення</button><button class="btn g" data-a="close">Закрити</button></div></div>`;return}
+ else if(a==="data"){D={o:null};const ov=$("#ov");ov.className="on";ov.innerHTML=`<div class="sheet" role="dialog" aria-label="Дані"><h1>Дані</h1><p class="mut">${SYNC==="on"?"Дані зберігаються на сервері й однакові на всіх пристроях. Резервна копія нижче — лише про всяк випадок.":"Дані зберігаються лише в цьому браузері. Скопіюйте резервну копію й збережіть її в нотатках або файлі."}</p>${SYNC==="on"?`<div class="acts" style="margin-bottom:12px"><button class="btn" data-a="bk">Резервні копії</button> <button class="btn" data-a="tg">Сповіщення Telegram</button></div><div class="acts" style="margin-bottom:12px"><button class="btn g" data-a="imgimp">Завантажити картинки з файлу</button> <button class="btn g" data-a="stockimp">Оновити склад і налаштування з файлу</button></div>`:""}${imgBlock()}<label class="mut">Резервна копія<textarea id="bk" readonly style="min-height:120px">${esc(JSON.stringify(S))}</textarea></label><label class="mut" style="display:block;margin-top:12px">Відновити з копії<textarea id="rs" style="min-height:80px"></textarea></label><div class="acts" style="margin-top:12px"><button class="btn g" data-a="restore">Відновити</button><button class="btn g" data-a="demo">Завантажити дані з таблиці заново</button><button class="btn d" data-a="clearall">Видалити всі замовлення</button><button class="btn g" data-a="close">Закрити</button></div></div>`;return}
+ else if(a==="bk"){bkSheet();return}
+ else if(a==="bknow"){bkNow();return}
+ else if(a==="bkrs"){bkRestore(id);return}
+ else if(a==="bkdl"){bkDl();return}
+ else if(a==="tg"){tgSheet();return}
+ else if(a==="tgfind"){tgFind();return}
+ else if(a==="tgtest"){tgTest();return}
+ else if(a==="tgsave"){tgSave();return}
  else if(a==="restore"){try{const d=JSON.parse($("#rs").value);if(!d||!Array.isArray(d.orders))throw 0;if(!d.users||!d.users.length)d.users=S.users;S=d;norm();const nu=S.users.find(x=>x.id===me.id);if(nu)setMe(nu);else setMe(null);save();D=null;editor();msg="Дані відновлено.";render()}catch(x){$("#rs").setAttribute("aria-invalid","true")}return}
  else if(a==="clearall"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Підтвердити: видалити все";return}S.orders=[];save();D=null;editor();msg="Усі замовлення видалено. Тепер можна імпортувати свої.";render();return}
  save();render();
@@ -2983,6 +2991,75 @@ async function seedDb(){
  const ok=await flush();
  if(ok){SYNC="on";afterReady()}else if(CANW===false){SYNC="noacc";render()}else{SYNC="empty";render()}}
 function softRender(){setTimeout(()=>{try{imgSync()}catch(e){}},600);const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest("#app")){pendR=true;return}render()}
+
+/* ===== резервні копії ===== */
+const BK={idx:null,busy:false,msg:""},bkLbl={auto:"автоматична",hand:"вручну",pre:"перед відновленням"};
+const bkDt=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes())};
+async function bkGz(str){const ab=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();return u8b64(new Uint8Array(ab))}
+async function bkUn(b64){const ab=await new Response(new Blob([b64u8(b64)]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();return new TextDecoder().decode(ab)}
+async function bkIdx(){const r=await DBH.doc("bk/index").get(),d=r&&r.data();BK.idx=d&&Array.isArray(d.l)?d.l:[];return BK.idx}
+async function bkMake(kind){
+ if(SYNC!=="on"||!DBH||CANW===false||!window.CompressionStream)throw new Error("noop");
+ const gz=await bkGz(JSON.stringify(S)),id="b"+Date.now().toString(36),CH=700000,n=Math.max(1,Math.ceil(gz.length/CH));
+ for(let i=0;i<n;i++)await put(()=>DBH.doc("bk/"+id+"_"+i).set({d:gz.slice(i*CH,(i+1)*CH)}));
+ const l=await bkIdx(),me0={id,ts:Date.now(),n,sz:gz.length,o:S.orders.length,m:S.mats.length,k:kind};l.push(me0);l.sort((a,b)=>a.ts-b.ts);
+ const rm=[];while(l.length>20)rm.push(l.shift());
+ await put(()=>DBH.doc("bk/index").set({l}));
+ for(const m of rm)for(let i=0;i<m.n;i++){try{await DBH.doc("bk/"+m.id+"_"+i).delete()}catch(e){}}
+ return me0}
+async function bkTick(){if(SYNC!=="on"||!me||me.role!=="owner"||BK.busy||!DBH||CANW===false||!window.CompressionStream)return;BK.busy=true;try{const l=await bkIdx(),last=Math.max(0,...l.filter(x=>x.k==="auto").map(x=>x.ts));if(Date.now()-last>22*36e5)await bkMake("auto")}catch(e){}BK.busy=false}
+setInterval(bkTick,10*60*1000);setTimeout(bkTick,25000);
+const bkHtml=()=>{const l=(BK.idx||[]).slice().sort((a,b)=>b.ts-a.ts),ok=SYNC==="on"&&!!window.CompressionStream&&!BK.busy;
+ return`<div class="sheet" id="bkw" role="dialog" aria-label="Резервні копії"><h1>Резервні копії</h1><p class="mut">Поки CRM відкрита в власника, раз на добу вона сама зберігає копію замовлень, складу, налаштувань, зарплат і користувачів (лишаються 20 останніх). Не входять картинки макетів, фото майстрів і шрифти. Копії лежать у тій самій базі, тож час від часу завантажуйте файл і зберігайте його в себе.</p>${BK.msg?`<p role="status"><b>${esc(BK.msg)}</b></p>`:""}<div class="acts" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-a="bknow"${ok?"":" disabled"}>Створити копію зараз</button><button class="btn g" data-a="bkdl">Завантажити файл</button><label class="btn g" style="cursor:pointer">Відновити з файлу<input type="file" id="bk-file" accept=".json,application/json" hidden></label></div>${l.length?`<div style="display:grid;gap:6px">${l.map(m=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--ln);border-radius:10px;padding:8px 12px"><div><b>${bkDt(m.ts)}</b><span style="color:var(--mut)"> · ${esc(bkLbl[m.k]||m.k)}</span><div style="color:var(--mut);font-size:12px">замовлень ${m.o} · товарів ${m.m} · ${Math.max(1,Math.round(m.sz/1024))} КБ</div></div><button class="btn g" data-a="bkrs" data-id="${m.id}"${BK.busy?" disabled":""}>Відновити</button></div>`).join("")}</div>`:'<p class="mut">Копій поки немає.</p>'}<div class="acts" style="margin-top:12px"><span></span><button class="btn g" data-a="close">Закрити</button></div></div>`};
+function bkRender(){if(!$("#bkw"))return;openOv(bkHtml())}
+async function bkSheet(){BK.msg="";openOv(bkHtml());try{await bkIdx()}catch(e){BK.msg="Не вдалося прочитати список копій."}bkRender()}
+async function bkNow(){BK.busy=true;BK.msg="Створюю копію…";bkRender();try{const m=await bkMake("hand");BK.msg="Копію створено: "+bkDt(m.ts)+"."}catch(e){BK.msg="Не вдалося створити копію."}BK.busy=false;bkRender()}
+function bkDl(){try{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="neonio-backup-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);BK.msg="Файл завантажено."}catch(e){BK.msg="Не вдалося створити файл."}bkRender()}
+async function bkApply(d,label){
+ if(!d||!Array.isArray(d.orders)||!Array.isArray(d.mats)){BK.msg="Це не схоже на копію CRM.";bkRender();return}
+ if(!confirm("Відновити дані з "+label+"?\nЗамовлень у копії: "+d.orders.length+", товарів: "+d.mats.length+".\nПоточні дані буде замінено. Перед цим CRM збереже страхову копію поточного стану."))return;
+ BK.busy=true;BK.msg="Відновлюю…";bkRender();
+ try{if(SYNC==="on"){try{await bkMake("pre")}catch(e){throw new Error("pre")}}
+  if(!d.users||!d.users.length)d.users=S.users;const cur=me?clone(me):null;S=d;norm();let nu=me&&S.users.find(x=>x.id===me.id);if(!nu&&cur){S.users.push(cur);nu=cur}setMe(nu||null);save();BK.msg="Дані відновлено.";BK.busy=false;closeOv();render();return}
+ catch(e){BK.msg=e&&e.message==="pre"?"Не вдалося зберегти страхову копію, відновлення скасовано.":"Не вдалося відновити.";BK.busy=false;bkRender()}}
+async function bkRestore(id){const m=(BK.idx||[]).find(x=>x.id===id);if(!m)return;BK.busy=true;BK.msg="Читаю копію…";bkRender();let d=null;
+ try{let gz="";for(let i=0;i<m.n;i++){const r=await DBH.doc("bk/"+id+"_"+i).get(),x=r&&r.data();if(!x||!x.d)throw 0;gz+=x.d}d=JSON.parse(await bkUn(gz))}catch(e){BK.msg="Не вдалося прочитати копію.";BK.busy=false;bkRender();return}
+ BK.busy=false;await bkApply(d,"копії від "+bkDt(m.ts))}
+document.addEventListener("change",e=>{const t=e.target;if(!t||t.id!=="bk-file"||!t.files||!t.files[0])return;const f=t.files[0],fr=new FileReader();fr.onload=()=>{let d=null;try{d=JSON.parse(fr.result)}catch(x){}t.value="";bkApply(d,"файлу «"+f.name+"»")};fr.onerror=()=>{BK.msg="Не вдалося прочитати файл.";bkRender()};fr.readAsText(f)});
+
+/* ===== сповіщення Telegram ===== */
+const TG={cfg:null,sent:{},ok:false,busy:false,fresh:false,err:"",st:""},tgE=t=>String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),TGRE=/^\d{5,}:[A-Za-z0-9_-]{20,}$/;
+async function tgLoad(){if(TG.ok||!DBH||SYNC!=="on")return;try{const a=await DBH.doc("sec/tg").get(),b=await DBH.doc("sec/tgs").get(),sd=b&&b.data();TG.cfg=(a&&a.data())||null;TG.fresh=!sd;TG.sent=sd||{};TG.ok=true}catch(e){}}
+async function tgApi(t,method,params,post){if(!TGRE.test(t||""))throw new Error("Токен має вигляд 123456789:AA… (з @BotFather).");const u="https://api.telegram.org/bot"+t+"/"+method,body=params?new URLSearchParams(params):null,r=await fetch(post?u:u+(body?"?"+body:""),post?{method:"POST",body}:{}),j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.description||("Помилка "+r.status));return j}
+const tgSend=(text,c)=>{c=c||TG.cfg||{};if(!c.c)return Promise.reject(new Error("Не вказано chat id."));return tgApi(c.t,"sendMessage",{chat_id:c.c,text:text.slice(0,3900),parse_mode:"HTML",disable_web_page_preview:"true"},true)};
+async function tgSave2(){await DBH.doc("sec/tgs").set(TG.sent)}
+async function tgClaim(keys){let n=0;keys.forEach(k=>{if(!TG.sent[k]){TG.sent[k]=Date.now();n++}});if(n){const cut=Date.now()-90*864e5;Object.keys(TG.sent).forEach(k=>{if(TG.sent[k]<cut&&!/^low:/.test(k))delete TG.sent[k]});await tgSave2()}return n}
+async function tgUnclaim(keys){keys.forEach(k=>delete TG.sent[k]);try{await tgSave2()}catch(e){}}
+const tgLead=x=>{const sk=new Set(["id","page","form","status","ts","files","website","_"]),L=Object.entries(x).filter(([k,v])=>!sk.has(k)&&v!=null&&String(v).trim()).map(([k,v])=>tgE(k)+": "+tgE(Array.isArray(v)?v.join(", "):v));return"🆕 <b>Нова заявка з сайту</b>\n"+L.join("\n").slice(0,1500)+(x.page?"\nСторінка: "+tgE(x.page):"")};
+async function tgTick(){
+ if(TG.busy||SYNC!=="on"||!me||me.role!=="owner"||!DBH)return;TG.busy=true;
+ try{await tgLoad();const c=TG.cfg;if(!TG.ok||!c||!c.on||!c.t||!c.c)return;const ev=c.ev||{};
+  if(ev.lead!==false&&Array.isArray(window.LDATA)){const L=window.LDATA.filter(x=>x.status==="new");
+   if(TG.fresh){await tgClaim(["init"].concat(L.map(x=>"lead:"+x.id)));TG.fresh=false}
+   else for(const x of L){const k="lead:"+x.id;if(TG.sent[k])continue;await tgClaim([k]);try{await tgSend(tgLead(x))}catch(e){await tgUnclaim([k]);throw e}}}
+  if(ev.dl!==false&&new Date().getHours()>=(num(c.h)||9)){const k="dl:"+today();if(!TG.sent[k]){const A=S.orders.filter(o=>o.st!=="done"&&o.st!=="sent"&&o.dl),G=(f)=>A.filter(o=>f(dd(o.dl))),ov=G(d=>d<0),t0=G(d=>d===0),t1=G(d=>d===1),ln=(h,a,ic)=>a.length?"\n"+ic+" <b>"+h+" ("+a.length+")</b>\n"+a.slice(0,15).map(o=>"• "+tgE(o.name||"без назви")+" — до "+fd(o.dl)+" · "+tgE(STN[o.st]||"")).join("\n")+(a.length>15?"\n…ще "+(a.length-15):""):"";
+    const txt=ln("Прострочено",ov,"🔴")+ln("Сьогодні",t0,"🟠")+ln("Завтра",t1,"🟡");await tgClaim([k]);if(txt){try{await tgSend("⏰ <b>Дедлайни</b>"+txt)}catch(e){await tgUnclaim([k]);throw e}}}}
+  if(ev.low!==false){const low=S.mats.filter(m=>!m.arch&&m.min>0&&m.qty<=m.min),ids=new Set(low.map(m=>m.id)),gone=Object.keys(TG.sent).filter(k=>/^low:/.test(k)&&!ids.has(k.slice(4)));
+   if(gone.length){gone.forEach(k=>delete TG.sent[k]);await tgSave2()}
+   const nw=low.filter(m=>!TG.sent["low:"+m.id]);
+   if(nw.length){const ks=nw.map(m=>"low:"+m.id);await tgClaim(ks);try{await tgSend("📉 <b>Закінчуються матеріали ("+nw.length+")</b>\n"+nw.slice(0,25).map(m=>"• "+tgE(m.name)+(m.art?" ("+tgE(m.art)+")":"")+": "+Math.round(m.qty*100)/100+" "+tgE(m.unit||"")+", мінімум "+m.min).join("\n")+(nw.length>25?"\n…ще "+(nw.length-25):""))}catch(e){await tgUnclaim(ks);throw e}}}
+  TG.err=""}catch(e){TG.err=(e&&e.message)||"помилка"}finally{TG.busy=false}}
+setInterval(tgTick,60000);setTimeout(tgTick,20000);
+function tgEtml(){const c=TG.cfg||{},ev=c.ev||{};
+ return`<div class="sheet" id="tgw" role="dialog" aria-label="Сповіщення Telegram"><h1>Сповіщення в Telegram</h1><p class="mut">1) У Telegram відкрийте @BotFather, створіть бота (/newbot) і скопіюйте токен. 2) Напишіть своєму боту будь-яке повідомлення (або додайте його в групу й напишіть там). 3) Натисніть «Знайти chat id», потім «Надіслати тест».</p><p class="mut">Сповіщення надсилає CRM, відкрита у власника. Поки CRM закрита, повідомлення не йдуть, а при наступному відкритті надійдуть усі, що накопичились. Токен лежить у базі окремим записом, майстрам CRM його не завантажує.</p><div class="fg" style="grid-template-columns:1fr"><label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;text-align:left"><input style="width:20px;height:20px;flex:none;margin:0" type="checkbox" id="tg-on"${c.on?" checked":""}> Увімкнути сповіщення</label><label>Токен бота<input id="tg-t" type="password" autocomplete="off" placeholder="${c.t?"збережено (залиште порожнім, щоб не змінювати)":"123456789:AA…"}"></label><label>Chat id<input id="tg-c" inputmode="numeric" value="${esc(c.c||"")}" placeholder="наприклад 123456789 або -1001234567890"></label></div><div class="acts" style="margin:8px 0;flex-wrap:wrap"><button class="btn g" data-a="tgfind">Знайти chat id</button><button class="btn g" data-a="tgtest">Надіслати тест</button></div><div class="fg" style="grid-template-columns:1fr"><label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;text-align:left"><input style="width:20px;height:20px;flex:none;margin:0" type="checkbox" id="tg-l"${ev.lead!==false?" checked":""}> Нова заявка з сайту (форми й кошик)</label><label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;text-align:left"><input style="width:20px;height:20px;flex:none;margin:0" type="checkbox" id="tg-d"${ev.dl!==false?" checked":""}> Щоденний список дедлайнів (прострочені, сьогодні, завтра) від</label><label style="max-width:160px"><select id="tg-h">${[7,8,9,10,11,12].map(h=>`<option value="${h}"${(num(c.h)||9)===h?" selected":""}>${h}:00</option>`).join("")}</select></label><label style="display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;text-align:left"><input style="width:20px;height:20px;flex:none;margin:0" type="checkbox" id="tg-m"${ev.low!==false?" checked":""}> Матеріал нижче мінімуму на складі (поле «мінімум» у позиції)</label></div><p class="mut" id="tg-st" role="status">${esc(TG.st)}</p><div class="acts"><span></span><div style="display:flex;gap:8px"><button class="btn g" data-a="close">Закрити</button><button class="btn" data-a="tgsave">Зберегти</button></div></div></div>`}
+async function tgSheet(){TG.st="";openOv(tgEtml());TG.ok=false;await tgLoad();if($("#tgw")&&TG.cfg)openOv(tgEtml())}
+const tgFld=()=>{const c=TG.cfg||{};return{t:($("#tg-t").value||"").trim()||c.t||"",c:($("#tg-c").value||"").trim()}};
+const tgMsg=t=>{TG.st=t;const e=$("#tg-st");if(e)e.textContent=t};
+async function tgFind(){const f=tgFld();tgMsg("Шукаю…");try{const j=await tgApi(f.t,"getUpdates",{limit:"50"}),L=(j.result||[]).map(u=>(u.message||u.edited_message||u.channel_post||(u.my_chat_member&&{chat:u.my_chat_member.chat}))).filter(m=>m&&m.chat);if(!L.length){tgMsg("Повідомлень боту ще немає. Напишіть йому щось у Telegram і спробуйте знову.");return}const ch=L[L.length-1].chat;$("#tg-c").value=String(ch.id);tgMsg("Знайдено: "+(ch.title||[ch.first_name,ch.last_name].filter(Boolean).join(" ")||ch.username||"чат")+". Збережіть налаштування.")}catch(e){tgMsg("Не вдалося: "+e.message)}}
+async function tgTest(){const f=tgFld();tgMsg("Надсилаю…");try{await tgSend("✅ Neonio CRM: тестове повідомлення. Сповіщення працюють.",f);tgMsg("Тест надіслано, перевірте Telegram.")}catch(e){tgMsg("Не вдалося: "+e.message)}}
+async function tgSave(){const f=tgFld();if(!f.t||!f.c){tgMsg("Вкажіть токен і chat id.");return}if(!TGRE.test(f.t)){tgMsg("Токен має вигляд 123456789:AA… (з @BotFather).");return}
+ const cfg={t:f.t,c:f.c,on:$("#tg-on").checked,ev:{lead:$("#tg-l").checked,dl:$("#tg-d").checked,low:$("#tg-m").checked},h:num($("#tg-h").value)||9};
+ try{await put(()=>DBH.doc("sec/tg").set(cfg));TG.cfg=cfg;TG.ok=false;await tgLoad();tgMsg("Збережено.");setTimeout(tgTick,500)}catch(e){tgMsg("Не вдалося зберегти налаштування.")}}
 document.addEventListener("focusout",()=>{if(!pendR)return;setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest("#app"))return;pendR=false;render()},80)});
 function syncUI(){const e=$("#sy");if(!e)return;let t="",c="mut";
  if(SYNC==="off"){t="Лише цей браузер";c="bad"}
@@ -3004,7 +3081,7 @@ async function bootSync(){
  startDb()}
 function startDb(){
  DBH=FBA.DB;CANW=true;SYNC="loading";render();
- try{window.LEADS.watch(a=>{window.LDATA=a;if(SYNC==="on")softRender()})}catch(x){}
+ try{window.LEADS.watch(a=>{window.LDATA=a;if(SYNC==="on")softRender();setTimeout(tgTick,1500)})}catch(x){}
  try{window.PUB.watch("shop",a=>{SHOP.items=a;SHOP.err="";if(SYNC==="on"&&view==="store")softRender()},e=>{SHOP.err=(e&&e.code)||"error"});window.PUB.watch("pub",a=>{const m=a.find(x=>x.id==="shopmeta");SHOP.meta=m||null;SHOP.loaded=true;if(SYNC==="on"&&view==="store")softRender()},()=>{})}catch(x){}
  const fresh={};
  NEEDK.forEach(k=>{try{DBH.collection(k).onSnapshot(snap=>{
