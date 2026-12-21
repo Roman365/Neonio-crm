@@ -1129,7 +1129,7 @@ async function stockPdf(L,C,grp,val,tot,title){const land=C.length>=7,mmW=land?2
 const rnd2=x=>Math.round(num(x)*100)/100;
 const catOrd=()=>{const o={};catList(S.mats).forEach((c,i)=>o[c]=i);return o};
 const flash=(id,t,ok)=>{const e=$(id);if(e){e.textContent=t;e.style.color=ok?"var(--ok)":"var(--bad)"}};
-const closeOv=()=>{try{if(VOICE.on)vStop(false)}catch(e){}BT=null;STK=null;BUY=null;SCN=null;D=null;editor();if(view==="stock"||view==="calc"||view==="fonts")render()};
+const closeOv=()=>{try{if(VOICE.rec)vStop(false)}catch(e){}BT=null;STK=null;BUY=null;SCN=null;D=null;editor();if(view==="stock"||view==="calc"||view==="fonts")render()};
 /* --- 1. Інвентаризація --- */
 let STK=null;
 const stkList=()=>{const o=catOrd(),s=STK.q.trim().toLowerCase();return S.mats.filter(m=>(STK.cat==="all"||(m.cat||"Інше")===STK.cat)&&(!s||(m.name+" "+(m.art||"")).toLowerCase().includes(s))).sort((a,b)=>(o[a.cat||"Інше"]-o[b.cat||"Інше"]))};
@@ -1901,12 +1901,12 @@ const STTH=[
 ["Кава й кав'ярні",/кав[аиуо]|кохве|кав'ярн|кав’ярн|coffee|cafe|кафе|espresso|latte|bubble|капучин/iu],
 ["Квіти й подарунки",/квіт|flower|букет|кульк|balloon|подарун|gift|florist/iu],
 ["Краса й б'юті",/краса|красот|б'юті|бюті|beauty|make\s?up|салон|nail|hair|lash|brow|барбер|barber|манікюр|перук|епіляц|масаж|massage|spa\b|спа\b|парфум|parfum|perfume|tattoo|тату|косметик|стриж|візаж|брів|вії/iu],
-["Їжа й фастфуд",/їж|їст|піц|pizza|бургер|burger|шаур|шав[уо]х|kebab|кебаб|sushi|суші|(?<![\p{L}])фрі(?![\p{L}])|fries|криветк|риба|рибн|страв|панкейк|pancake|круасан|croissant|овоч|фрукт|ферм|avocado|авокадо|смачн|смак|ситн|їдальн|food|grill|гриль|вафл|десерт|dessert|морозив|хот-дог|hot-dog|steak|стейк|кухн|булоч|пекар|торт|цукерк|мед\b|м'яс|мяс/iu],
-["Бари й напої",/(?<![\p{L}])(bar|бар)(?![\p{L}])|пиво|beer|квас|лимонад|pina|colada|кальян|hookah|smoke|drinks?\b|cocktail|коктейл|вино|wine|whisk|віскі|(?<![\p{L}])(pub|паб|club|клуб)(?![\p{L}])/iu],
+["Їжа й фастфуд",/їж|їст|піц|pizza|бургер|burger|шаур|шав[уо]х|kebab|кебаб|sushi|суші|(?:^|[^\p{L}])фрі(?![\p{L}])|fries|криветк|риба|рибн|страв|панкейк|pancake|круасан|croissant|овоч|фрукт|ферм|avocado|авокадо|смачн|смак|ситн|їдальн|food|grill|гриль|вафл|десерт|dessert|морозив|хот-дог|hot-dog|steak|стейк|кухн|булоч|пекар|торт|цукерк|мед\b|м'яс|мяс/iu],
+["Бари й напої",/(?:^|[^\p{L}])(bar|бар)(?![\p{L}])|пиво|beer|квас|лимонад|pina|colada|кальян|hookah|smoke|drinks?\b|cocktail|коктейл|вино|wine|whisk|віскі|(?:^|[^\p{L}])(pub|паб|club|клуб)(?![\p{L}])/iu],
 ["Спорт і танці",/fit|фітнес|спорт|gym|yoga|йога|пілатес|pilates|танц|dance|crossfit|кросфіт/iu],
 ["Для дітей",/діт|дитяч|kids|baby|іграшк|toy|land\b|ленд|малюк/iu],
-["Розваги й ігри",/ps\s?\d|game|(?<![\p{L}])гра(?![\p{L}])|ігр|room\b|квест|quest|кіно|cinema|фотокабін|photo|караоке|karaoke|vip|billiard|більярд|боулінг/iu],
-["Магазини й одяг",/кросів|взутт|shoes|sneaker|бутік|boutique|ательє|одяг|clothes|магазин|vape|вейп|(?<![\p{L}])(shop|store)(?![\p{L}])|книгарн|книг|книжк|market|маркет|секонд|second\s?hand|сумк|аксесуар/iu],
+["Розваги й ігри",/ps\s?\d|game|(?:^|[^\p{L}])гра(?![\p{L}])|ігр|room\b|квест|quest|кіно|cinema|фотокабін|photo|караоке|karaoke|vip|billiard|більярд|боулінг/iu],
+["Магазини й одяг",/кросів|взутт|shoes|sneaker|бутік|boutique|ательє|одяг|clothes|магазин|vape|вейп|(?:^|[^\p{L}])(shop|store)(?![\p{L}])|книгарн|книг|книжк|market|маркет|секонд|second\s?hand|сумк|аксесуар/iu],
 ["Послуги",/ремонт|repair|адвокат|нотаріус|логопед|юрист|lawyer|студія|майстер\s?клас|курс|школ|навчан|освіт|психолог|страхув|бухгалт|сервіс|service/iu],
 ],STFB="Декор і настрій",STORD=["Квіти й подарунки","Краса й б'юті","Їжа й фастфуд","Кава й кав'ярні","Бари й напої","Спорт і танці","Магазини й одяг","Послуги","Для дітей","Розваги й ігри","Декор і настрій"];
 const stTheme=n=>{for(const[t,re]of STTH)if(re.test(String(n||"")))return t;return STFB};
@@ -1984,7 +1984,7 @@ function vDate(str){const s=vNums(vNorm(str)).toLowerCase();if(!s)return"";const
  return""}
 const VMARK="(?:назв[аиуою]|називається|дедлайн|термін|розмір|ширина|висота|довжина(?:\\s+неону)?|кількість\\s+елементів|елементів|ціна|вартість|передоплата|аванс|колір|кольори|кольором|кольорів|коментар|примітка|інформація|нотатка|менеджер|інстаграм|інста|телеграм|нік)";
 const VWDG="(?:понеділка|вівторка|середи|четверга|п'ятниці|суботи|неділі)",VWDA="(?:понеділок|вівторок|середу|четвер|п'ятницю|суботу|неділю)";
-const VIMPL=[/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:вуличн|зовнішн|внутрішн)\S*(?:\s+вивіск\S*)?/i,new RegExp("(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\\s+"+VWDG,"i"),new RegExp("(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:у|в)\\s+"+VWDA,"i"),/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:сьогодні|завтра|післязавтра)(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])/i,/\d+\s*(?:см\s*)?(?:на|x|х|×)\s*\d+/i,/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+\d{1,2}[\s./]|(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+(?:сьогодні|завтра|післязавтра)|(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+\S+\s+(?:січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)/i,/\d+\s*(?:елемент|літер)/i,/\d+\s*(?:грн|гривень|гривні|долар|євро)/i];
+const VIMPL=[/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:вуличн|зовнішн|внутрішн)\S*(?:\s+вивіск\S*)?/i,new RegExp("(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\\s+"+VWDG,"i"),new RegExp("(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:у|в)\\s+"+VWDA,"i"),/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:сьогодні|завтра|післязавтра)(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])/i,/\d+\s*(?:см\s*)?(?:на|x|х|×)\s*\d+/i,/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+\d{1,2}[\s./]|(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+(?:сьогодні|завтра|післязавтра)|(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+\S+\s+(?:січня|лютого|березня|квітня|травня|червня|липня|серпня|вересня|жовтня|листопада|грудня)/i,/\d+\s*(?:елемент|літер)/i,/\d+\s*(?:грн|гривень|гривні|долар|євро)/i];
 function vCols(v){const x=String(v||"").toLowerCase();let t=colTok(x).slice();
  if(/світл\S*\s*-?\s*син/.test(x)){t=t.filter(k=>k!=="B");if(!t.includes("IB"))t.push("IB")}
  if(/бірюз/.test(x))t.push("TQ");if(/rgb|ргб|різнобарв|райдуж/.test(x))t.push("RGB");
@@ -2013,11 +2013,11 @@ function vParse(raw){raw=vNorm(raw);const R={},hits=[];if(!raw)return{R,hits};
   else if(/^менеджер/.test(k))set("mgr",v,"Менеджер");
   else if(/^(інстаграм|інста|нік)/.test(k)){const h=v.replace(/^@/,"").replace(/\s+/g,"").replace(/\.$/,"");if(h)set("nick",h,"Нік (Instagram)")}
   else if(/^телеграм/.test(k)){const h=v.replace(/^@/,"").replace(/\s+/g,"").replace(/\.$/,"");if(h)set("tg",h,"Нік (Telegram)")}});
- {const x=raw.match(/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(вуличн|зовнішн|внутрішн)\S*/i);if(x)set("kind",/^внутр/i.test(x[1])?"in":"out","Тип вивіски")}
+ {const x=raw.match(/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(вуличн|зовнішн|внутрішн)\S*/i);if(x)set("kind",/^внутр/i.test(x[1])?"in":"out","Тип вивіски")}
  const T=vNums(raw);let a;
  if(R.w===undefined&&(a=T.match(/(\d+(?:[.,]\d+)?)\s*(?:см\s*)?(?:на|x|х|×)\s*(\d+(?:[.,]\d+)?)/i))){set("w",+a[1].replace(",","."),"Ширина, см");set("h",+a[2].replace(",","."),"Висота, см")}
- if(R.dl===undefined&&(a=raw.match(/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+(.{3,30}?)(?=[,.;]|\s+(?:ціна|вартість|розмір|коментар)|$)/i)))set("dl",vDate(a[1]),"Дедлайн");
- if(R.dl===undefined&&/(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:сьогодні|завтра|післязавтра)(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])/i.test(raw))set("dl",vDate(raw),"Дедлайн");
+ if(R.dl===undefined&&(a=raw.match(/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])до\s+(.{3,30}?)(?=[,.;]|\s+(?:ціна|вартість|розмір|коментар)|$)/i)))set("dl",vDate(a[1]),"Дедлайн");
+ if(R.dl===undefined&&/(?:^|[^A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])(?:сьогодні|завтра|післязавтра)(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9'])/i.test(raw))set("dl",vDate(raw),"Дедлайн");
  if(R.e===undefined&&(a=T.match(/(\d+)\s*(?:елемент|літер)/i)))set("e",+a[1],"E (елементів)");
  if(R.price===undefined&&(a=T.match(/(\d+(?:[.,]\d+)?)\s*(грн|гривень|гривні|долар\S*|євро)/i))){set("price",+a[1].replace(",","."),"Ціна");if(/євро/i.test(a[2]))set("cur","EUR","Валюта");else if(/долар/i.test(a[2]))set("cur","USD","Валюта")}
  return{R,hits}}
@@ -2032,16 +2032,23 @@ function vApply(R){const put=(id,v)=>{const e=$("#e-"+id);if(!e||v===undefined)r
  if(typeof calc==="function")try{calc()}catch(e){}return miss}
 function vFill(){const tx=$("#vtx"),res=$("#vres");if(!tx||!res)return;const{R,hits}=vParse(tx.value);if(!hits.length){res.innerHTML='<span style="color:var(--bad,#d33)">Нічого не розпізнано. Скажіть, наприклад: «Кафе Ромашка, розмір 120 на 60, 12 елементів, дедлайн 25 грудня».</span>';return}
  const miss=vApply(R)||[];hits.forEach(h=>{if(h[0]==="Колір неону")h[1]=h[1].split(",").map(x=>TKN[x]||x).join(", ");if(h[0]==="Тип вивіски")h[1]=h[1]==="out"?"вулична":"внутрішня";if(h[0]==="Дедлайн"&&/^\d{4}-/.test(h[1]))h[1]=h[1].slice(8,10)+"."+h[1].slice(5,7)+"."+h[1].slice(0,4)});res.innerHTML='<b style="color:var(--ink)">Заповнено:</b> '+hits.map(([l,v])=>"<span style=\"white-space:nowrap\">"+esc(l)+": <b style=\"color:var(--ink)\">"+esc(v)+"</b></span>").join(" · ")+(miss.length?'<br><span style="color:var(--bad,#d33)">Немає такої стрічки на складі: '+esc(miss.join(", "))+'. Оберіть колір вручну.</span>':"")+'<br>Перевірте поля нижче й натисніть «Зберегти». Матеріали обирайте вручну.'}
-function vStop(fill){const r=VOICE.rec;VOICE.on=false;if(r){try{r.onend=null;r.stop()}catch(e){}}VOICE.rec=null;const b=$("#vmic");if(b){b.textContent="🎤 Надиктувати";b.classList.remove("rec")}const st=$("#vst");if(st)st.textContent="";if(fill)vFill()}
+const vIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function vJoin(L){let out="";for(const x of L){const t=vNorm(x);if(!t)continue;const a=out.toLowerCase(),b=t.toLowerCase();if(!out)out=t;else if(b.startsWith(a))out=t;else if(!a.endsWith(b))out+=" "+t}return out.slice(0,1500)}
+function vBtn(on,txt){const b=$("#vmic"),st=$("#vst");if(b){b.textContent=on?"⏹ Зупинити й заповнити":"🎤 Надиктувати";b.disabled=false}if(st&&txt!==undefined)st.textContent=txt}
+function vOff(r){if(!r)return;r.onresult=r.onerror=r.onend=null;try{r.abort()}catch(e){}}
+function vDone(r,fill,msg){if(VOICE.rec!==r||!r)return;clearTimeout(VOICE.tm);clearTimeout(VOICE.mx);VOICE.rec=null;VOICE.on=false;vOff(r);vBtn(false,msg||"");const x=$("#vtx");if(fill&&x&&x.value.trim())vFill()}
+function vStop(fill){const r=VOICE.rec;if(!r){VOICE.on=false;return}if(!fill){vDone(r,false);return}
+ const b=$("#vmic"),st=$("#vst");if(b)b.disabled=true;if(st)st.textContent="Завершую…";clearTimeout(VOICE.tm);VOICE.tm=setTimeout(()=>vDone(r,true),1200);try{r.stop()}catch(e){vDone(r,true)}}
 function vMic(){if(VOICE.on){vStop(true);return}
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition,st=$("#vst"),tx=$("#vtx");if(!tx)return;
- if(!SR){if(st)st.textContent="Цей браузер не вміє розпізнавати мову. Використайте мікрофон на клавіатурі телефона або Chrome, або введіть текст і натисніть «Заповнити з тексту».";tx.focus();return}
- const r=new SR();r.lang="uk-UA";r.continuous=true;r.interimResults=true;VOICE.rec=r;VOICE.on=true;VOICE.base=tx.value.trim()?tx.value.trim()+" ":"";let fin="";
- r.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+" ";else it+=t}const x=$("#vtx");if(x)x.value=(VOICE.base+fin+it).replace(/\s+/g," ").trim()};
- r.onerror=e=>{const m={"not-allowed":"Немає доступу до мікрофона. Дозвольте його для сайту в налаштуваннях браузера.","service-not-allowed":"Немає доступу до мікрофона. Дозвольте його для сайту в налаштуваннях браузера.","no-speech":"Мову не почуто. Спробуйте ще раз.","audio-capture":"Мікрофон не знайдено.","network":"Немає зв’язку з сервісом розпізнавання."};const s=$("#vst");if(s)s.textContent=m[e.error]||("Помилка розпізнавання: "+e.error);if(e.error!=="no-speech")vStop(false)};
- r.onend=()=>{if(VOICE.on)vStop(true)};
- try{r.start()}catch(e){VOICE.on=false;if(st)st.textContent="Не вдалося запустити мікрофон.";return}
- const b=$("#vmic");if(b){b.textContent="⏹ Зупинити й заповнити";b.classList.add("rec")}if(st)st.textContent="Слухаю… говоріть, наприкінці натисніть «Зупинити»."}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,tx=$("#vtx");if(!tx)return;
+ if(!SR){vBtn(false,"Цей браузер не вміє розпізнавати мову. Використайте мікрофон на клавіатурі телефона або введіть текст і натисніть «Заповнити з тексту».");tx.focus();return}
+ const r=new SR(),base=vNorm(tx.value);r.lang="uk-UA";r.continuous=!vIOS();r.interimResults=true;VOICE.rec=r;VOICE.on=true;
+ r.onresult=e=>{if(VOICE.rec!==r)return;const L=[];for(let i=0;i<e.results.length;i++)L.push(e.results[i][0].transcript);const x=$("#vtx"),t=vJoin(L),v=base?base+" "+t:t;if(x&&x.value!==v)x.value=v};
+ r.onerror=e=>{const na="Немає доступу до мікрофона. Дозвольте його для сайту й перевірте, що в телефоні ввімкнено «Диктування».",m={"not-allowed":na,"service-not-allowed":na,"no-speech":"Мову не почуто. Спробуйте ще раз.","audio-capture":"Мікрофон не знайдено або він зайнятий.","network":"Немає зв’язку з сервісом розпізнавання.","language-not-supported":"Українська мова тут не підтримується. Скористайтеся мікрофоном на клавіатурі."};vDone(r,false,m[e.error]||("Помилка розпізнавання: "+e.error))};
+ r.onend=()=>vDone(r,true);
+ try{r.start()}catch(e){vDone(r,false,"Не вдалося запустити мікрофон.");return}
+ VOICE.mx=setTimeout(()=>{if(VOICE.rec===r)vStop(true)},90000);vBtn(true,"Слухаю… говоріть, наприкінці натисніть «Зупинити».")}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&VOICE.rec)vStop(false)});
 const vBox=()=>`<div id="vbox" class="card" style="padding:12px;margin:0 0 14px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="vmic" data-a="vmic">🎤 Надиктувати</button><button type="button" class="btn g" data-a="vfill">Заповнити з тексту</button><span class="mut" id="vst" role="status" style="font-size:12.5px"></span></div><textarea id="vtx" rows="2" style="margin-top:8px" placeholder="Скажіть або введіть: «Кафе Ромашка, розмір 120 на 60, 12 елементів, довжина неону 340, колір синій і білий, дедлайн 25 грудня, ціна 8500, коментар: монтаж на стіну»"></textarea><div class="mut" id="vres" style="font-size:12.5px;margin-top:6px">Ключові слова: <i>розмір, елементів, довжина, дедлайн (або «до 25 грудня», «завтра», «у п’ятницю»), колір (синій, білий…), вулична/внутрішня вивіска, ціна, передоплата, менеджер, інстаграм, телеграм, коментар</i>. Без ключових слів перша фраза стає назвою.</div></div>`;
 function editor(){
  const o=D&&D.o,ov=$("#ov");
@@ -2171,7 +2178,7 @@ document.addEventListener("click",e=>{
  else if(a==="leaddel"){if(confirm("Видалити заявку?"))LEADS.del(t.dataset.id).catch(()=>{});return}
  else if(a==="leadord"){const l=(window.LDATA||[]).find(x=>x.id===t.dataset.id);if(!l)return;const A=v=>[].concat(v||[]).filter(Boolean).join(", "),note=[l.description,l.calc&&"Калькулятор: "+l.calc,l.placement&&"Розміщення: "+A(l.placement),l.options&&"Опції: "+A(l.options),l.email&&"Email: "+l.email,l.phone&&"Тел: "+l.phone,l.files&&"Файли: "+A(l.files)].filter(Boolean).join("; ");LEADS.set(t.dataset.id,{status:"done"}).catch(()=>{});view="orders";open("",{name:l.name||("Заявка "+(l.phone||"")),size:l.size||"",cm:note,dv:{country:"Україна",phone:l.phone||"",firstName:l.name||""}});return}
  else if(a==="new"){open();return}
- else if(a==="vnew"){open();vMic();return}
+ else if(a==="vnew"){open();if(vIOS())vBtn(false,"Натисніть «Надиктувати» й говоріть.");else vMic();return}
  else if(a==="vmic"){vMic();return}
  else if(a==="vfill"){vFill();return}
  else if(a==="open"){if(view==="shop"||(view==="board"&&eff()==="worker")){shopView(id);return}open(id);return}
