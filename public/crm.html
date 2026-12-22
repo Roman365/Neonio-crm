@@ -3258,7 +3258,13 @@ async function tgSave2(){await DBH.doc("sec/tgs2").set(TG.sent)}
 async function tgTx(fn){const d=DBH.doc("sec/tgs2");if(d.tx)return d.tx(fn);const o=fn(TG.sent);if(o&&o.w)await tgSave2();return o&&o.r}
 const tgHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return(h>>>0).toString(36)+t.length};
 async function tgGuard(t,c,w){const k="tx:"+c.c+":"+today()+":"+tgHash(t);const ok=await tgTx(cur=>{const now=Date.now();Object.keys(cur).forEach(x=>{if(x.startsWith("tx:")&&now-cur[x]>36*36e5)delete cur[x]});if(cur[k])return{w:false,r:false};cur[k]=now;return{w:true,r:true}});if(!ok)return null;try{return await tgOnce(()=>tgSend(t,c,w))}catch(e){await tgTx(cur=>{delete cur[k];return{w:true,r:1}}).catch(()=>{});throw e}}
-async function tgClaim(keys){const r=await tgTx(cur=>{const won=[];keys.forEach(k=>{if(!cur[k]){cur[k]=Date.now();won.push(k)}});if(won.length){const cut=Date.now()-90*864e5;Object.keys(cur).forEach(k=>{if(cur[k]<cut&&/^(p:)?(dl|eve|fin|sal|bkw|sk):/.test(k))delete cur[k]})}return{w:won.length>0,r:{won,cur}}});TG.sent=r.cur;return r.won}
+async function tgClaim(keys){const r=await tgTx(cur=>{const won=[];keys.forEach(k=>{if(!cur[k]){cur[k]=Date.now();won.push(k)}});if(won.length){const cut=Date.now()-90*864e5;Object.keys(cur).forEach(k=>{if(cur[k]<cut&&/^(p:)?(dl|eve|fin|sal|bkw|sk):/.test(k))delete cur[k]})}return{w:won.length>0,r:{won,cur}}});TG.sent=r.cur;if(r.won.length)await tgMir(r.won);return r.won}
+/* старі вкладки читають позначки з sec/tgs: дублюємо туди все відправлене (для обох чатів) і щоденні зведення наперед */
+async function tgMir(keys){const d=DBH.doc("sec/tgs");if(!d.tx)return;const day=keys?"":today();if(!keys&&TG.mir===day)return;
+ try{await d.tx(cur=>{let n=0;const put=k=>{k=k.replace(/^p:/,"");[k,"p:"+k].forEach(x=>{if(!cur[x]){cur[x]=Date.now();n++}})};(keys||Object.keys(TG.sent)).forEach(k=>{if(!/^(p:)?(tx|low):/.test(k))put(k)});
+  if(!keys)for(let i=0;i<30;i++){const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()+i);const z=x=>String(x).padStart(2,"0"),iso=t.getFullYear()+"-"+z(t.getMonth()+1)+"-"+z(t.getDate());["dl","sk","eve","fin","sal","bkw"].forEach(k=>put(k+":"+iso))}
+  return{w:n>0,r:1}});if(!keys)TG.mir=day}catch(e){}}
+async function tgCfg(){try{const a=await DBH.doc("sec/tg").get(),c=a&&a.data();if(c)TG.cfg=c}catch(e){}}
 async function tgUnclaim(keys){try{const r=await tgTx(cur=>{let n=0;keys.forEach(k=>{if(k in cur){delete cur[k];n++}});return{w:n>0,r:{cur}}});TG.sent=r.cur}catch(e){}}
 const tgLead=x=>{const sk=new Set(["id","page","form","status","ts","files","website","_"]),L=Object.entries(x).filter(([k,v])=>!sk.has(k)&&v!=null&&String(v).trim()).map(([k,v])=>tgE(k)+": "+tgE(Array.isArray(v)?v.join(", "):v));return"🆕 <b>Нова заявка з сайту</b>\n"+L.join("\n").slice(0,1500)+(x.page?"\nСторінка: "+tgE(x.page):"")};
 const tgLastSt=o=>{const H=(o.hist||[]).filter(h=>h.f==="Статус");return H.length?H[H.length-1]:null},
@@ -3330,7 +3336,7 @@ function updGo(){if(!UPD.old)return;const a=document.activeElement,typing=a&&/^(
 updCheck();setInterval(()=>{UPD.old?updGo():updCheck()},3e5);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updCheck()});
 async function tgTick(){
  if(TG.busy||SYNC!=="on"||!me||me.role!=="owner"||!DBH)return;TG.busy=true;let er="";
- try{if(await updCheck())return;await tgLoad();if(!TG.ok)return;for(const d of tgDests()){if(!d.c.on||!d.c.t||!d.c.c)continue;try{await tgRun(d)}catch(e){er=(e&&e.message)||"помилка"}}}catch(e){er=(e&&e.message)||"помилка"}finally{TG.err=er;TG.busy=false}}
+ try{if(await updCheck())return;const had=TG.ok;await tgLoad();if(!TG.ok)return;if(had)await tgCfg();await tgMir();for(const d of tgDests()){if(!d.c.on||!d.c.t||!d.c.c)continue;try{await tgRun(d)}catch(e){er=(e&&e.message)||"помилка"}}}catch(e){er=(e&&e.message)||"помилка"}finally{TG.err=er;TG.busy=false}}
 setInterval(tgTick,60000);setTimeout(tgTick,20000);
 const TGCK='display:flex;flex-direction:row;justify-content:flex-start;gap:10px;align-items:center;text-align:left',tgCk=(id,on,txt)=>`<label style="${TGCK}"><input style="width:20px;height:20px;flex:none;margin:0" type="checkbox" id="${id}"${on?" checked":""}> ${txt}</label>`;
 function tgBlock(w,c){c=c||{};const ev=c.ev||{},g=w==="g",I=n=>"tg-"+n+"-"+w;
