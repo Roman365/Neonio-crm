@@ -18,22 +18,28 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .brand{display:flex;align-items:center;cursor:pointer;text-decoration:none}.brand img{height:26px;width:auto;display:block}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand img{filter:invert(1)}}
 :root[data-theme="dark"] .brand img{filter:invert(1)}
-nav{display:flex;gap:4px;overflow-x:auto}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 0;min-width:min(560px,100%)}
 #mn[hidden]{display:none}
-#mnp{position:fixed;top:calc(54px + env(safe-area-inset-top,0px));right:12px;z-index:60;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:8px}
-#mnp .mh{padding:8px 10px 10px;border-bottom:1px solid var(--ln);margin-bottom:6px}
-#mnp .mh b{display:block;font-size:15px}
-#mnp .mi{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:none;color:var(--ink);font:600 15px Manrope,system-ui,sans-serif;text-align:left;padding:12px 10px;border-radius:10px;cursor:pointer;text-decoration:none;min-height:46px}
-#mnp .mi:hover,#mnp .mi:focus-visible{background:rgba(128,128,128,.14)}
-#mnp .mi[aria-current="page"]{color:var(--cy)}
-#mnp .mi svg{width:22px;height:22px;flex:none}
-#mnp .mi .mut{font-weight:400;font-size:12px;margin-left:auto}
-#mnp .mc{display:flex;gap:8px;padding:6px 10px 8px}
-#mnp .mc a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}
-#mnp .mc a:hover,#mnp .mc a:focus-visible{border-color:var(--ac)}
-#mnp .mc svg{width:26px;height:26px}
-#mnp hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
+:is(#mnp,#nxp){position:fixed;top:calc(54px + env(safe-area-inset-top,0px));right:12px;z-index:60;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:var(--sf);border:1px solid var(--ln);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:8px}
+#nxp{width:min(260px,calc(100vw - 24px))}
+#nxp .gt{font-size:12px;color:var(--mut);padding:8px 10px 2px}
+nav .nmo{position:sticky;right:0;background:var(--sf);flex:none}
+nav .nmo::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav .nmo[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:-1px}
+:is(#mnp,#nxp) .mh{padding:8px 10px 10px;border-bottom:1px solid var(--ln);margin-bottom:6px}
+:is(#mnp,#nxp) .mh b{display:block;font-size:15px}
+:is(#mnp,#nxp) .mi{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;border:0;background:none;color:var(--ink);font:600 15px Manrope,system-ui,sans-serif;text-align:left;padding:12px 10px;border-radius:10px;cursor:pointer;text-decoration:none;min-height:46px}
+:is(#mnp,#nxp) .mi:hover,:is(#mnp,#nxp) .mi:focus-visible{background:rgba(128,128,128,.14)}
+:is(#mnp,#nxp) .mi[aria-current="page"]{color:var(--cy)}
+:is(#mnp,#nxp) .mi svg{width:22px;height:22px;flex:none}
+:is(#mnp,#nxp) .mi .mut{font-weight:400;font-size:12px;margin-left:auto}
+:is(#mnp,#nxp) .mc{display:flex;gap:8px;padding:6px 10px 8px}
+:is(#mnp,#nxp) .mc a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:600}
+:is(#mnp,#nxp) .mc a:hover,:is(#mnp,#nxp) .mc a:focus-visible{border-color:var(--ac)}
+:is(#mnp,#nxp) .mc svg{width:26px;height:26px}
+:is(#mnp,#nxp) hr{border:0;border-top:1px solid var(--ln);margin:6px 0}
 nav button{border:0;background:none;color:var(--mut);font:600 14px Manrope,system-ui,sans-serif;padding:8px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+@media(min-width:721px) and (max-width:1420px){nav button{padding:8px 9px}}
 nav button[aria-current="page"]{color:var(--cy);box-shadow:inset 0 -2px 0 var(--cy);border-radius:0}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,tr:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 main{max-width:1280px;margin:0 auto;padding:20px 20px 48px}
@@ -214,7 +220,8 @@ details.dt>summary{cursor:pointer;font-weight:700;list-style:none}details.dt>sum
  header{padding:10px 12px;gap:6px 10px}
  .brand img{height:22px}
  #rl{margin-left:auto;order:2}
- nav{order:3;flex:1 1 100%;margin:0 -12px;padding:0 12px;scrollbar-width:none}
+ nav .nmo{right:-12px;padding-right:18px;box-shadow:-10px 0 10px -6px var(--sf)}
+ nav{order:3;min-width:0;flex:1 1 100%;margin:0 -12px;padding:0 12px;scrollbar-width:none}
  nav button{padding:10px 14px}
  main{padding:14px 12px 40px}
  h1{font-size:21px}
@@ -1837,6 +1844,14 @@ const okMail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s||"");
 const inviteUrl=(em,nm)=>"https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(okMail(em)?em:"")+"&su="+encodeURIComponent("Запрошення в CRM Neonio")+"&body="+encodeURIComponent((nm?"Привіт, "+nm+"!\n\n":"Привіт!\n\n")+"Запрошую тебе в CRM майстерні Neonio.\n\n1. Відкрий посилання: "+ART_URL+"\n2. Увійди в claude.ai із цією поштою"+(okMail(em)?" ("+em+")":"")+".\n3. Логін і пароль для самої CRM я передам окремо.\n");
 const LST={new:"Нова",work:"В роботі",done:"Оформлена",spam:"Спам"};
 const leadN=()=>(window.LDATA||[]).filter(l=>l.status==="new").length;
+const NX=[["Гроші та звіти",["pay","overview"]],["Сайт і макети",["store","fonts"]],["Налаштування",["users","server"]]],nxHas=k=>NX.some(g=>g[1].includes(k));
+function nxClose(){const p=document.getElementById("nxp");if(p)p.remove();const b=document.querySelector("nav .nmo");if(b)b.setAttribute("aria-expanded","false")}
+function nxOpen(){nxClose();const b=document.querySelector("nav .nmo"),V=VIEWS[eff()]||[];if(!b)return;const el=document.createElement("div");el.id="nxp";el.setAttribute("role","menu");el.setAttribute("aria-label","Інші розділи");
+ el.innerHTML=NX.map(g=>{const l=g[1].filter(k=>V.includes(k));return l.length?`<div class="gt">${g[0]}</div>`+l.map(k=>`<button class="mi" role="menuitem" data-a="nav" data-v="${k}"${k===view?' aria-current="page"':""}>${VN[k]}</button>`).join(""):""}).join("");
+ document.body.appendChild(el);const q=b.getBoundingClientRect(),w=el.offsetWidth,W=document.documentElement.clientWidth;el.style.top=q.bottom+6+"px";el.style.right="auto";el.style.left=Math.max(12,Math.min(q.right-w,W-w-12))+"px";el.style.maxHeight=`calc(100vh - ${Math.round(q.bottom)+18}px)`;b.setAttribute("aria-expanded","true");el.querySelector(".mi").focus({preventScroll:true})}
+document.addEventListener("click",e=>{if(document.getElementById("nxp")&&!e.target.closest("#nxp,.nmo"))nxClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("nxp")){nxClose();const b=document.querySelector("nav .nmo");if(b)b.focus()}});
+window.addEventListener("resize",nxClose);
 function leadsPage(){
  const L=window.LDATA||[],fmt=t=>t?new Date(t).toLocaleString("uk-UA",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"щойно",A=v=>[].concat(v||[]).filter(Boolean).join(", ");
  const err=window.LERR?`<div class="card bad" style="margin-bottom:14px">Немає доступу до заявок (${esc(window.LERR)}). У Firebase → Firestore → Rules вставте правила з файлу firestore.rules у репозиторії.</div>`:"";
@@ -1930,7 +1945,7 @@ function render0(){S.orders.forEach(o=>{LASTST[o.id]=o.st});mnShow();
  if(["loading","empty","noacc","seeding","auth"].includes(SYNC)){$("#nav").innerHTML="";$("#rl").innerHTML="";$("#app").innerHTML=syncScreen();return}
  if(!me){$("#nav").innerHTML="";$("#rl").innerHTML="";$("#app").innerHTML=authScreen();const a=$("#a-l");if(a&&!/Mobi|Android/i.test(navigator.userAgent))a.focus();return}
  goHash();const V=VIEWS[eff()]||VIEWS.worker;if(!V.includes(view))view=V[0];$("#rl").innerHTML=`<span id="sy" class="mut" style="font-size:12px;white-space:nowrap"></span>${me.role==="owner"?`<label class="mut" style="display:flex;gap:6px;align-items:center;white-space:nowrap">Перегляд як<select data-vas aria-label="Перегляд як" style="width:auto;padding:4px 8px">${[["","Власник"],["manager","Менеджер"],["worker","Майстер"]].map(o=>`<option value="${o[0]}"${vas===o[0]?" selected":""}>${o[1]}</option>`).join("")}</select></label>`:`<span class="mut">${esc(me.name)} · ${rolesTxt(me)}</span>`}<button class="chip" data-a="logout">Вийти</button>`;
- $("#nav").innerHTML=V.filter(k=>k!=="mypay").map(k=>[k,VN[k]]).map(t=>`<button data-a="nav" data-v="${t[0]}"${t[0]===view?' aria-current="page"':""}>${t[1]}${t[0]==="leads"&&leadN()?` <b style="background:var(--pk,#ff3df2);color:#fff;border-radius:999px;padding:0 7px;font-size:11px">${leadN()}</b>`:""}</button>`).join("");
+ $("#nav").innerHTML=V.filter(k=>k!=="mypay"&&!nxHas(k)).map(k=>[k,VN[k]]).map(t=>`<button data-a="nav" data-v="${t[0]}"${t[0]===view?' aria-current="page"':""}>${t[1]}${t[0]==="leads"&&leadN()?` <b style="background:var(--pk,#ff3df2);color:#fff;border-radius:999px;padding:0 7px;font-size:11px">${leadN()}</b>`:""}</button>`).join("")+(V.some(nxHas)?`<button class="nmo" data-a="navmore" aria-haspopup="menu" aria-expanded="${!!document.getElementById("nxp")}"${nxHas(view)?' aria-current="page"':""}>${nxHas(view)?VN[view]:"Ще"}</button>`:"");if(!V.some(nxHas))nxClose();
  $("#app").className=view==="shop"?"wide":"";$("#app").innerHTML={orders,server:serverPage,leads:leadsPage,board,overview,shop:shopPage,mypay:mypayPage,pay:salary,stock:stockPage,calc:calcPage,fonts:fontsPage,store:storePage,users:usersPage}[view]();labelize();imgWarn();syncUI();hh();updPc();
 }
 
@@ -2377,7 +2392,7 @@ document.addEventListener("click",e=>{
  if(eff()!=="owner"&&["ivset","uadd","udel","upw","usetpw","oset","osave","oadd","odel","ocadd","ocdel","octog","ocall","ocmv","omv","odup"].includes(a))return;
  if(role==="worker"&&(["ivsend","ivordrm","oman","ivnewg","ivxls","ivdxls","ivnew","ivback","ivladd","ivldel","ivdsave","ivdpdf","ivpdf","ivedit","ivdel","ivlist","ivft","ivset","ivsback","ocopy","ordmv","osadd","osreset","osdel","ctscopy","ctsmove","ctsdel","ctdel","cerename","cecopy","cedel","ctcopy","catedit","ctsave","stk","stkeq","stkall","stksave","buy","buyx","buyp","buyc","buyin","bulk","bksave","mcopy","mup","mdn","catsort","new","imp","data","del","run","restore","clearall","noimg","imgurl","imgpull","addw","delw","demo","mat","savemat","delmat","btin","qsvgbg","qsvgdel","qexp","qstep","qxopen","qxadd","qxdel","qsave","qopen","qdelsv","stset","ststat","stfill","stmin","stprice","stcsv","qkset","qkadd","qkdel","qkiadd","qkidel","qkmv","qkcoloff","qgadd","qgdel","qgmv","cats","addcat","rencat","delcat","brow","bdel","catmv","npset","npkey","npload","npttn","npst","omadd","omdel","mmove","mbulkdel","kadd","kdel","kpin","addgrp","rengrp","delgrp","grpmv","copymat","copycat","crow","cdel","catprice","savecp","closem","openm","addmg","delmg","mwo","mwosave","addadj","deladj","paid","unpaid","csv","csvcopy","per"].includes(a)||(a==="mov"&&t.dataset.dir==="in")))return;
  if(a==="home"){e.preventDefault();const V=VIEWS[eff()]||VIEWS.worker;view=V.includes("orders")?"orders":V[0];msg="";q=""}
-  else if(a==="nav"){view=t.dataset.v;msg="";q=""}
+  else if(a==="nav"){nxClose();view=t.dataset.v;msg="";q=""}
  else if(a==="fs")fs=t.dataset.v;
  else if(a==="mpm"){mpOff=+t.dataset.v}
  else if(a==="ptab"){payTab=t.dataset.v}
@@ -2700,6 +2715,7 @@ document.addEventListener("click",e=>{
  else if(a==="take"||a==="untake"){const w=myWk(),o=S.orders.find(x=>x.id===id),g=t.dataset.k;if(!w||!o)return;
   const key=g==="made"?["asm"]:["kit","box"],cur=o.stg[key[0]];
   if(a==="take"){if(cur)return;key.forEach(k=>{trk(o,"Етап: "+(STG.find(z=>z[0]===k)||[0,k])[1],o.stg[k],w);o.stg[k]=w})}else{if(cur!==w)return;key.forEach(k=>{trk(o,"Етап: "+(STG.find(z=>z[0]===k)||[0,k])[1],o.stg[k],"");o.stg[k]=""})}}
+ else if(a==="navmore"){if(document.getElementById("nxp"))nxClose();else nxOpen();return}
  else if(a==="mnu"){if(document.getElementById("mnp"))mnClose();else mnOpen();return}
  else if(a==="mnpay"){mnClose();view="mypay";msg="";q=""}
  else if(a==="mnacc"){mnClose();accSheet();return}
