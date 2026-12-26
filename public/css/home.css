@@ -13,13 +13,22 @@
 .sg .of{stroke:#2b2b31;stroke-width:3.6}
 .sg .on{stroke-width:3.6}.sg .co{stroke:#fff;stroke-width:1.1;opacity:.75}
 .js .sg .on path{stroke-dasharray:1 1.1}
-.js .sg.hero .on path,.js .sg.see .on path{stroke-dashoffset:1.02;transition:stroke-dashoffset .55s cubic-bezier(.45,0,.2,1);transition-delay:calc(var(--i)*1.25s)}
-.js .sg.hero.go .on path,.js .sg.see.go .on path{stroke-dashoffset:0}
-.js .sg.hero .gl,.js .sg.hero .co,.js .sg.see .gl,.js .sg.see .co{opacity:0}
-.sg.hero.go .gl,.sg.see.go .gl{animation:ign .9s 1.55s linear both}
-.sg.hero.go .co,.sg.see.go .co{animation:core .9s 1.55s linear both}
+.js .sg.see .on path{stroke-dashoffset:1.02;transition:stroke-dashoffset .55s cubic-bezier(.45,0,.2,1);transition-delay:calc(var(--i)*1.25s)}
+.js .sg.see.go .on path{stroke-dashoffset:0}
+.js .sg.see .gl,.js .sg.see .co{opacity:0}
+.sg.see.go .gl{animation:ign .9s 1.55s linear both}
+.sg.see.go .co{animation:core .9s 1.55s linear both}
 @keyframes ign{0%{opacity:0}12%{opacity:.5}20%{opacity:.08}46%{opacity:.62}54%{opacity:.3}100%{opacity:.6}}
 @keyframes core{0%{opacity:0}12%{opacity:.6}20%{opacity:.1}46%{opacity:.8}54%{opacity:.4}100%{opacity:.75}}
+
+/* головна вивіска: контур знятий з фото готової роботи, світло біжить по трубці */
+.nz .nb{stroke:rgba(255,255,255,.13);stroke-width:1.6;fill:rgba(255,255,255,.012)}
+.nz .n0{stroke:#1d1a20;stroke-width:15}.nz .n1{stroke:#3a343d;stroke-width:10}
+.nz .ng{stroke:#f02be6;stroke-width:17;filter:blur(calc(var(--b,1)*22px));opacity:.62;will-change:opacity}
+.nz .nt .s{stroke:#b01d96;stroke-width:14.4}.nz .nt .m{stroke:#ea35ec;stroke-width:12;transform:translate(-.5px,-.9px)}.nz .nt .h{stroke:#ff9dff;stroke-width:4;opacity:.45;transform:translate(-1.4px,-2px)}
+.nz .nh{position:absolute;left:0;top:0;width:34%;aspect-ratio:1;margin:-17% 0 0 -17%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,120,250,.5),rgba(255,43,224,.16) 45%,transparent);opacity:0;pointer-events:none;will-change:transform,opacity}
+.js .nz:not(.go) .ng,.js .nz:not(.go) .nl{opacity:0}
+.nz.lit .ng{animation:hum 5.5s ease-in-out infinite}@keyframes hum{0%,100%{opacity:.62}50%{opacity:.54}}
 
 /* перший екран */
 .h0{padding:clamp(20px,4vh,48px) 0 clamp(36px,6vh,72px)}
@@ -103,7 +112,7 @@
 .two-in{grid-template-columns:1fr;gap:44px}.ord-in{grid-template-columns:1fr}.ord-t{position:static}
 }
 @media (prefers-reduced-motion:reduce){
-.js .h0-t>*{animation:none;opacity:1;transform:none}.js .lit span{opacity:1}
+.nz.lit .ng{animation:none}.js .nz .ng{opacity:.62!important}.js .nz .nl{opacity:1!important}.js .h0-t>*{animation:none;opacity:1;transform:none}.js .lit span{opacity:1}
 .js .sg .on path{stroke-dashoffset:0!important;transition:none!important}.js .sg.hero .gl,.js .sg.see .gl{opacity:.6;animation:none}.js .sg.hero .co,.js .sg.see .co{opacity:.75;animation:none}
 .cb-r b.tick{animation:none}.js .day{transform:none}.pv{display:none}
 }

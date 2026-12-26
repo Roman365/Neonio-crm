@@ -1,7 +1,22 @@
 // Анімації головної: вивіски вмикаються, текст загоряється, ескіз стає готовою вивіскою.
 (function(){var d=document,q=function(s){return d.querySelector(s)},calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var cl=function(x){return x<0?0:x>1?1:x},seg=function(p,a,b){return cl((p-a)/(b-a))};
-var hero=q(".sg.hero");requestAnimationFrame(function(){requestAnimationFrame(function(){hero.classList.add("go")})});
+var hero=q(".sg.hero");
+// світло йде по трубці з рівною швидкістю, штрих за штрихом, а сяйво на стіні наростає слідом
+(function(){if(calm){hero.classList.add("go");return}
+var G=[[0,1,2],[3,4],[5,6,7,8],[9],[10],[11]],T=[].map.call(hero.querySelectorAll(".nt"),function(g,i){var p=[].slice.call(g.children),c=d.getElementById("nw"+i),L=c.getTotalLength();p.forEach(function(e){e.style.strokeDasharray=L+" "+(L+40);e.style.strokeDashoffset=L});g.style.visibility="hidden";return{g:g,c:c,p:p,L:L,k:-1}}),
+gl=[].slice.call(hero.querySelectorAll(".ng")),hd=hero.querySelector(".nh"),vb=hero.querySelector("svg").viewBox.baseVal,at=0,GAP=26,t0=0,D=3400,TAIL=1100;
+T.forEach(function(s){s.a=at;at+=s.L+GAP});var all=at-GAP;
+var wg=G.map(function(g){return{a:T[g[0]].a,b:T[g[g.length-1]].a+T[g[g.length-1]].L}});gl.forEach(function(e){e.style.opacity=0});hero.classList.add("go");
+function ez(x){return x<.12?x*x/.2112:x>.88?1-(1-x)*(1-x)/.2112:(x-.06)/.88}
+function sm(x){x=cl(x);return x*x*(3-2*x)}
+function fr(t){if(!t0)t0=t;var e=t-t0,x=cl(e/D),pos=ez(x)*all,tail=sm((e-D)/TAIL),cur=null;
+ T.forEach(function(s){var k=cl((pos-s.a)/s.L);if(k>0&&k<1)cur=s;if(k===s.k)return;s.k=k;s.g.style.visibility=k>0?"visible":"hidden";s.p.forEach(function(p){p.style.strokeDashoffset=(s.L*(1-k)).toFixed(1)})});
+ gl.forEach(function(g,i){g.style.opacity=(.4*sm((pos-wg[i].a)/(wg[i].b-wg[i].a+90))+.22*tail).toFixed(3)});
+ if(cur){var c=cur.c.getPointAtLength(cur.L*cur.k),w=hero.clientWidth/vb.width;hd.style.transform="translate3d("+(c.x*w).toFixed(1)+"px,"+(c.y*w).toFixed(1)+"px,0)"}
+ hd.style.opacity=x<1?(sm(e/300)*(cur?1:.6)).toFixed(2):(1-sm((e-D)/420)).toFixed(2);
+ if(e<D+TAIL)requestAnimationFrame(fr);else{gl.forEach(function(g){g.style.opacity=""});hd.remove();hero.classList.add("lit")}}
+requestAnimationFrame(function(){requestAnimationFrame(fr)})})();
 var see=d.querySelectorAll(".sg.see");
 if("IntersectionObserver"in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("go");io.unobserve(e.target)}})},{threshold:.35});see.forEach(function(e){io.observe(e)})}else see.forEach(function(e){e.classList.add("go")});
 
