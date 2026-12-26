@@ -1,21 +1,67 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Головний вхід (власники): лише цей акаунт, а не будь-хто, хто зареєструвався.
+    function boss() { return request.auth != null && request.auth.uid == 'WjX6Yo99ZjVUkdfpshjOArl7vKj1'; }
+    // Вхід цеху: список веде власник у CRM, вкладка «Користувачі».
+    function crew() {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/acl/main).data.crew;
     }
-    match /shop/{id} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    // Старі відкриті вкладки CRM не можуть перезаписати дані.
+    function fresh() { return request.resource.data.v >= 2; }
+
+    match /orders/{id} {
+      allow read: if boss() || crew();
+      allow create: if boss() && fresh();
+      allow update: if (boss() || crew()) && fresh();
+      allow delete: if boss();
     }
-    match /pub/{id} {
-      allow read: if true;
-      allow write: if request.auth != null;
+    match /mats/{id} {
+      allow read: if boss() || crew();
+      allow create: if boss() && fresh();
+      allow update: if (boss() || crew()) && fresh();
+      allow delete: if boss();
     }
+    match /cfg/{id} {
+      allow read: if boss() || crew();
+      allow create: if boss() && fresh();
+      allow update: if (boss() || crew()) && fresh();
+    }
+    match /log/{id} {
+      allow read, create, update: if boss() || crew();
+      allow delete: if boss();
+    }
+    match /img/{id} { allow read, write: if boss() || crew(); }
+    match /users/{id} {
+      allow read: if boss() || crew();
+      allow write: if boss();
+    }
+    match /acl/{id} {
+      allow read: if boss() || crew();
+      allow write: if boss();
+    }
+    // Ціни та оплати, токени, резервні копії: тільки головний вхід.
+    match /priv/{id} { allow read, write: if boss(); }
+    match /sec/{id} { allow read, write: if boss(); }
+    match /bk/{id} { allow read, write: if boss(); }
+
+    // Сайт
+    match /shop/{id} { allow read: if true; allow write: if boss(); }
+    match /pub/{id} { allow read: if true; allow write: if boss(); }
     match /leads/{id} {
-      allow create: if request.resource.data.keys().size() < 20
+      allow create: if request.resource.data.keys().size() < 22
         && request.resource.data.status == "new";
-      allow read, update, delete: if request.auth != null;
+      allow read, update, delete: if boss();
+    }
+    // Файли із заявок: сайт лише додає шматки, читає тільки власник.
+    match /leadf/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['d', 'ts'])
+        && request.resource.data.d is bytes
+        && request.resource.data.d.size() <= 920000
+        && request.resource.data.ts == request.time
+        && id.matches('^[a-z0-9]{20}_[0-7]_[0-9]{1,2}$');
+      allow read, delete: if boss();
     }
   }
 }
