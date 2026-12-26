@@ -311,6 +311,6 @@ h1,h2,h3,.h2,.h3{font-family:var(--hd);letter-spacing:-.022em;text-wrap:balance}
 .vz-rp,.vz-rb{margin-top:14px}.vz-rp p{margin:0 0 12px}.vz-rp label{display:grid;gap:6px}.vz-rp input{width:130px;min-height:48px;background:#0b0b0d;border:1px solid #6b6b73;border-radius:12px;padding:10px 14px;color:var(--tx);font:inherit}.vz-rp .bad{color:#ff8f8f;margin:8px 0 0}.vz-rb{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap}
 @media(hover:hover) and (pointer:fine){#vzcam{display:none}}
 .nav>a,.dd-b,.hd-tel{white-space:nowrap}.nav>a,.dd-b{padding-left:11px;padding-right:11px}#order{scroll-margin-top:84px}
-@media(min-width:1161px) and (max-width:1330px){.hd-tel{display:none}}
+.hd .wrap{max-width:1360px}.hd .brand{flex:none}@media(min-width:1161px) and (max-width:1400px){.hd-tel{display:none}}
 @media(max-width:1160px){.nav>a,.dd-b{padding-left:8px}}@media(max-width:400px){.hd-r{gap:3px}.lng{padding:8px 6px}}
 .wk1-b{text-align:left}
