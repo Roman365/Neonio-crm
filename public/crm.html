@@ -93,9 +93,8 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--ln);vertica
 th{color:var(--mut);font-weight:600;font-size:12px}
 tr.o{cursor:pointer}tr.o:hover td{background:color-mix(in srgb,var(--cy) 7%,transparent)}
 .grt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;color:color-mix(in srgb,#7c4dff 65%,var(--ink));background:color-mix(in srgb,#7c4dff 15%,transparent);vertical-align:middle;white-space:nowrap}
-tr.grh td{padding:10px 12px 8px;border-top:2px solid #7c4dff;border-bottom:0;background:color-mix(in srgb,#7c4dff 8%,transparent)}
-.grx{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}.grx .chip{margin-left:auto}
-tr.o.gri>td:first-child{box-shadow:inset 4px 0 0 #7c4dff}tr.o.grl>td{border-bottom:2px solid #7c4dff}
+tr.grh td{padding:10px 12px 8px;border-bottom:0}
+.grx{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}
 .grb{border:1px solid color-mix(in srgb,#7c4dff 55%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px}.grb.e{border-color:var(--ln)}
 .gri1{display:flex;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--ln);background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 0;min-height:44px;cursor:pointer}.gri1:disabled{cursor:default;opacity:1}.gri1>span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}.gri1 b.p{white-space:nowrap}
 .grs{display:flex;flex-wrap:wrap;gap:4px 16px;padding:8px 0;border-top:1px solid var(--ln);font-size:14.5px}
@@ -341,8 +340,7 @@ main{padding-bottom:90px}
 .otl .chs .chip,.otl2 .chip{flex:none;white-space:nowrap;min-height:36px;padding:0 14px}
 .otl2 label{flex:none;margin-left:0!important}.otl2 select{min-height:36px;padding:0 8px}
 #list tr.o{display:grid;grid-template-columns:60px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px;position:relative}
-#list tr.grh{display:block;border:0!important;padding:0!important;background:none!important}#list tr.grh td{display:block;border:0;border-radius:12px;padding:10px 12px;border-left:4px solid #7c4dff}#list tr.grh td::before{display:none}
-#list tr.o.gri{border-left:4px solid #7c4dff}#list tr.o.gri>td:first-child{box-shadow:none}
+#list tr.grh{display:block;border:0!important;padding:0!important;background:none!important}#list tr.grh td{display:block;border:0;padding:8px 4px 2px}#list tr.grh td::before{display:none}
 #list tr.o td{display:block;border:0;padding:0;text-align:left}
 #list tr.o td::before{display:none}
 #list tr.o .c-name,#list tr.o .nm{display:contents}
@@ -1709,7 +1707,7 @@ const grTag=o=>{if(!o||!o.gr)return"";const L=grOf(o);return L.length>1?` <span 
 const grCur=L=>new Set(L.map(x=>x.cur||"UAH")).size===1?L[0].cur||"UAH":"";
 const grSum=L=>({p:L.reduce((a,x)=>a+num(x.price),0),paid:L.reduce((a,x)=>a+num(x.pre)+num(x.p2),0),b:L.reduce((a,x)=>a+(x.st==="done"?0:Math.max(0,num(x.price)-num(x.pre)-num(x.p2))),0),c:grCur(L)});
 const grWho=L=>{const a=L.find(x=>String(x.nick||"").trim()),b=L.find(x=>String(x.tg||"").trim()),c=L.find(x=>x.dv&&(x.dv.lastName||x.dv.firstName));return a?String(a.nick).trim():b?String(b.tg).trim():c?[c.dv.lastName,c.dv.firstName].filter(Boolean).join(" "):"Один клієнт"};
-const grHead=(L,shown)=>{const m=grSum(L),dn=L.filter(x=>x.st==="done").length;return`<div class="grx"><b>🔗 ${esc(grWho(L))}</b><span>${vyv(L.length)}${shown<L.length?`, показано ${shown}`:""}</span><span class="mut">виконано ${dn} з ${L.length}</span>${m.c&&role!=="worker"?`<span>Разом <b>${money(m.p,m.c)}</b></span>${m.b>0?`<span class="bad">Борг <b>${money(m.b,m.c)}</b></span>`:""}`:""}${role==="worker"?"":`<button class="chip" data-a="grpick" data-id="${L[0].id}">＋ Вивіска</button>`}</div>`};
+const grHead=(L,shown)=>{const m=grSum(L),dn=L.filter(x=>x.st==="done").length;return`<div class="grx"><b>🔗 ${esc(grWho(L))}</b><span>${vyv(L.length)}${shown<L.length?`, показано ${shown}`:""}</span><span class="mut">виконано ${dn} з ${L.length}</span>${m.c&&role!=="worker"?`<span>Разом <b>${money(m.p,m.c)}</b></span>${m.b>0?`<span class="bad">Борг <b>${money(m.b,m.c)}</b></span>`:""}`:""}</div>`};
 const grPull=L=>{const seen=new Set(),out=[];L.forEach(o=>{if(!o.gr)return out.push(o);if(seen.has(o.gr))return;seen.add(o.gr);{const M=L.filter(x=>x.gr===o.gr),g=grOf(o).map(x=>x.id);out.push(...(osort==="man"?M:M.sort((a,b)=>g.indexOf(a.id)-g.indexOf(b.id))))}});return out};
 /* спільні для всіх вивісок клієнта поля: контакти, доставка, реквізити покупця */
 const GRF=["nick","tg","bun","buc","bup","bua"],GRX=["cod","codM","cost","costM","weight","depth","ttnRef"],grNz=v=>v==null||v===0||v==="0"?"":String(v);
