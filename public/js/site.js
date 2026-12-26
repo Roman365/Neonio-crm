@@ -9,7 +9,7 @@ d.querySelectorAll(".rv").forEach(function(e){io?io.observe(e):e.classList.add("
 setTimeout(function(){d.querySelectorAll(".rv:not(.in)").forEach(function(e){var b=e.getBoundingClientRect();if(b.top<innerHeight)e.classList.add("in")})},400);
 var y=d.getElementById("yr");if(y)y.textContent=new Date().getFullYear();
 d.querySelectorAll(".sb").forEach(function(b){b.addEventListener("click",function(){var t=d.getElementById(b.dataset.sl),w=t.clientWidth;t.scrollBy({left:(b.classList.contains("l")?-1:1)*w,behavior:"smooth"})})});
-var lb=d.createElement("div");lb.className="lb";lb.innerHTML='<button class="x" aria-label="Закрити">×</button><button class="p" aria-label="Назад">‹</button><img alt=""><button class="n" aria-label="Далі">›</button>';d.body.appendChild(lb);
+var lb=d.createElement("div");lb.className="lb";lb.innerHTML='<button class="x" aria-label="'+(d.documentElement.lang==="en"?"Close":"Закрити")+'">×</button><button class="p" aria-label="'+(d.documentElement.lang==="en"?"Previous":"Назад")+'">‹</button><img alt=""><button class="n" aria-label="'+(d.documentElement.lang==="en"?"Next":"Далі")+'">›</button>';d.body.appendChild(lb);
 var im=lb.querySelector("img"),list=[],i=0;
 function show(k){i=(k+list.length)%list.length;im.src=list[i].href}
 d.querySelectorAll("a[data-lb]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();list=[].slice.call(a.closest(".gal").querySelectorAll("a[data-lb]"));show(list.indexOf(a));lb.classList.add("on")})});

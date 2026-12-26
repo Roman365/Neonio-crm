@@ -18,6 +18,10 @@ function LKf(){var f=S.mode==="text"&&FONTS[S.fi];return LK*((f&&f[3])||1)}
 var BGS={dark:"Темна стіна",brick:"Цегла",wall:"Бетон",light:"Світла стіна",photo:"Своє фото"};
 var S={mode:"text",text:"Твій неон",ci:3,fi:0,grp:"c",w:60,arc:0,anim:"none",back:"fig",off:8,bc:"clear",bg:"dark",on:true,scale:65,dark:40,glow:50,size:true,mark:true,dx:0,dy:0,thr:60,inv:false,cl:true};
 var W=1400,H=800;cv.width=W;cv.height=H;
+// полотно повторює пропорції фото клієнта, щоб вертикальний знімок не обрізався
+function fit(){var w=1400,h=800;if(S.bg==="photo"&&PH){var r=PH.width/PH.height;if(r>=1){w=1400;h=Math.round(1400/r)}else{h=1400;w=Math.round(1400*r)}}if(w===W&&h===H)return;S.dx=S.dx/W*w;S.dy=S.dy/H*h;W=w;H=h;cv.width=W;cv.height=H}
+var RU={on:false,ok:false,cm:0,a:[.3,.5],b:[.7,.5]};
+function ppc(){if(!RU.ok||S.bg!=="photo"||!PH)return 0;var d=Math.hypot((RU.a[0]-RU.b[0])*W,(RU.a[1]-RU.b[1])*H);return RU.cm>0&&d>5?d/RU.cm:0}
 var PH=null,LG=null,LGID=0;
 // ---------- тло
 var bgc={};function bgCanvas(k){if(bgc[k])return bgc[k];var c=document.createElement("canvas");c.width=W;c.height=H;var g=c.getContext("2d");
@@ -149,11 +153,11 @@ function colorFor(o,n,idx,t,base){var m=o.anim;if(m==="rgb")return{c:hsl(t*70),a
 // ---------- малювання
 function draw(g,o,t,fast){
  g.clearRect(0,0,o.W,o.H);drawBg(g,o);
- var k0=o.W/1400;
+ var k0=Math.min(o.W,o.H*1.75)/1400;
  if(o.on&&o.dark>0){g.fillStyle="rgba(0,0,0,"+(o.dark/100*.75)+")";g.fillRect(0,0,o.W,o.H)}
  var L=o.mode==="logo"?layoutLogo(o):layoutText(g,o);
  if(!L||!L.chars.length){g.save();g.fillStyle="rgba(255,255,255,.5)";g.font="600 "+Math.round(30*k0)+"px sans-serif";g.textAlign="center";g.fillText(o.mode==="logo"?"Завантажте логотип або ескіз":"Введіть текст",o.W/2,o.H/2);g.restore();return{empty:true}}
- var k=o.scale/65,tx=o.W/2+o.dx,ty=o.H/2+o.dy,base=COL[o.ci][0],n=L.chars.length,pcm=1/L.cmpp,offpx=o.off/10*pcm,dbl=!L.logo&&FONTS[o.fi][1]==="d",b=L.bbox;
+ var k=o.ppc?o.ppc*L.cmpp:o.scale/65,tx=o.W/2+o.dx,ty=o.H/2+o.dy,base=COL[o.ci][0],n=L.chars.length,pcm=1/L.cmpp,offpx=o.off/10*pcm,dbl=!L.logo&&FONTS[o.fi][1]==="d",b=L.bbox;
  var cxb=tx+(b.x+b.w/2-o.W/2)*k,cyb=ty+(b.y+b.h/2-o.H/2)*k;
  // світло на стіні
  if(o.on&&o.glow>0){var q0=colorFor(o,n,0,t,base),rr=Math.max(b.w,b.h)*k*.85,gr=g.createRadialGradient(cxb,cyb,0,cxb,cyb,rr);gr.addColorStop(0,q0.c);gr.addColorStop(1,"rgba(0,0,0,0)");g.save();g.globalCompositeOperation="lighter";g.globalAlpha=o.glow/100*.38;g.fillStyle=gr;g.fillRect(0,0,o.W,o.H);g.restore()}
@@ -188,7 +192,7 @@ function draw(g,o,t,fast){
  if(!fast){L.m=measure(L,o)}
  return L}
 // ---------- інтерфейс
-function opts(){return{mode:S.mode,text:S.text||" ",ci:S.ci,fi:S.fi,w:Math.max(10,+S.w||60),arc:S.arc,anim:S.anim,back:S.back,off:S.off,bc:S.bc,bg:S.bg,on:S.on,scale:S.scale,dark:S.dark,glow:S.glow,size:S.size,mark:S.mark,cl:S.cl,dx:S.dx,dy:S.dy,W:W,H:H}}
+function opts(){return{mode:S.mode,text:S.text||" ",ci:S.ci,fi:S.fi,w:Math.max(10,+S.w||60),arc:S.arc,anim:S.anim,back:S.back,off:S.off,bc:S.bc,bg:S.bg,on:S.on,scale:S.scale,dark:S.dark,glow:S.glow,size:S.size,mark:S.mark,cl:S.cl,dx:S.dx,dy:S.dy,ppc:ppc(),W:W,H:H}}
 var last=null,t0=performance.now(),run=true,recording=false;
 function frame(){if(run){last=draw(cx,opts(),(performance.now()-t0)/1000);upd(last)}
  if(S.anim==="none"&&!recording){run=false}else{requestAnimationFrame(frame)}}
@@ -232,9 +236,10 @@ function build(){
  btns("#vzk",[{v:"clear",t:"Прозорий"},{v:"black",t:"Чорний"}],function(i,it){return it.v===S.bc},"bc");
  btns("#vzbg",Object.keys(BGS).map(function(k){return{v:k,t:BGS[k]}}),function(i,it){return it.v===S.bg},"bg");
  btns("#vzlt",[{v:"1",t:"Увімкнено"},{v:"0",t:"Вимкнено (вдень)"}],function(i,it){return(it.v==="1")===S.on},"lt");
+ if($("#vztry"))ruler();
  document.querySelectorAll("[data-only]").forEach(function(e){e.hidden=e.dataset.only!==S.mode})}
 function load(){var ps=[];FONTS.forEach(function(f){ps.push(document.fonts.load(fontStr(f,40),S.text||"Аа"))});return Promise.all(ps).catch(function(){})}
-function pickFile(accept,cb){var i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=function(){if(i.files&&i.files[0])cb(i.files[0])};i.click()}
+function pickFile(accept,cb,cam){var i=document.createElement("input");i.type="file";i.accept=accept;if(cam)i.setAttribute("capture","environment");i.onchange=function(){if(i.files&&i.files[0])cb(i.files[0])};i.click()}
 function readImg(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){cb(im)};im.onerror=function(){alert("Не вдалося відкрити зображення")};im.src=r.result};r.readAsDataURL(file)}
 // ---------- логотип → маска
 var LIMG=null;
@@ -250,14 +255,22 @@ document.addEventListener("click",function(e){var t=e.target.closest("button");i
  if(d.ci!==undefined)S.ci=+d.ci;else if(d.g){S.grp=d.g;var f=FONTS.findIndex(function(x){return x[1]===d.g});if(FONTS[S.fi][1]!==d.g)S.fi=f}
  else if(d.fi!==undefined)S.fi=+d.fi;else if(d.an)S.anim=d.an;else if(d.bk)S.back=d.bk;else if(d.st!==undefined)S.cl=d.st==="1";else if(d.bc)S.bc=d.bc;
  else if(d.md){S.mode=d.md;if(d.md==="logo"&&!LG&&!LIMG){pickLogo()}}
- else if(d.bg){if(d.bg==="photo"&&!PH){pickPhoto();return}S.bg=d.bg}
- else if(t.id==="vzphoto"){pickPhoto();return}
+ else if(d.bg){if(d.bg==="photo"&&!PH){pickPhoto();return}S.bg=d.bg;fit()}
+ else if(t.id==="vzphoto"||t.id==="vzwall"){pickPhoto();return}else if(t.id==="vzcam"){pickPhoto(true);return}else if(t.id==="vzrul"){RU.on=!RU.on;ruler();return}else if(t.id==="vzrulok"){rulOk();return}else if(t.id==="vzrulx"){RU.ok=false;RU.on=false;ruler();redraw();return}
  else if(d.lt)S.on=d.lt==="1";
  else if(t.id==="vzlogob"){pickLogo();return}
  else if(t.id==="vzall"){grid("fonts");return}else if(t.id==="vzcols"){grid("cols");return}else if(t.id==="vzpng"){download();return}else if(t.id==="vzvid"){video(t);return}else if(t.id==="vzorder"){order();return}else if(t.id==="vzpos"){S.dx=0;S.dy=0}
  else if(d.pick!==undefined){var a=d.pick.split(":");if(a[0]==="f"){S.fi=+a[1];S.grp=FONTS[S.fi][1]}else S.ci=+a[1];$("#vzgrid").hidden=true;build();redraw();window.scrollTo({top:cv.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});return}
  else return;build();redraw()});
-function pickPhoto(){pickFile("image/*",function(f){readImg(f,function(im){PH=im;S.bg="photo";build();redraw()})})}
+function pickPhoto(cam){pickFile("image/*",function(f){readImg(f,function(im){var k=Math.min(1,1800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);PH=c;S.bg="photo";S.dx=0;S.dy=0;RU.on=false;RU.ok=false;fit();
+ S.dark=25;$("#vzdk").value=25;S.scale=45;$("#vzsc").value=45;build();ruler();redraw();cv.scrollIntoView({behavior:"smooth",block:"nearest"})})},cam)}
+// мірка: клієнт позначає на фото предмет відомої довжини, і вивіска стає в справжньому розмірі
+function ruler(){var ph=S.bg==="photo"&&!!PH,box=$("#vzov"),pan=$("#vzrp");$("#vztry").hidden=ph;$("#vzrb").hidden=!ph;pan.hidden=!(ph&&RU.on);box.hidden=!(ph&&RU.on);$("#vzrul").hidden=RU.on;$("#vzrul").textContent=RU.ok?"Змінити мірку":"Показати в реальному розмірі";$("#vzrst").textContent=RU.ok?"Вивіска показана в реальному розмірі. Змініть ширину, і вона зміниться на стіні.":"Поки що розмір на фото умовний.";var sc=$("#vzsc");sc.closest(".vz-r").hidden=ph&&RU.ok;if(!box.hidden)rulDraw()}
+function rulDraw(){[["a","#vzha"],["b","#vzhb"]].forEach(function(x){var e=$(x[1]),p=RU[x[0]];e.style.left=p[0]*100+"%";e.style.top=p[1]*100+"%"});var l=$("#vzln");l.setAttribute("x1",RU.a[0]*100+"%");l.setAttribute("y1",RU.a[1]*100+"%");l.setAttribute("x2",RU.b[0]*100+"%");l.setAttribute("y2",RU.b[1]*100+"%")}
+function rulOk(){var v=parseFloat(String($("#vzrcm").value).replace(",",".")),m=$("#vzrm");if(!(v>=2&&v<=2000)){m.textContent="Вкажіть довжину від 2 до 2000 см.";return}m.textContent="";RU.cm=v;RU.ok=true;RU.on=false;ruler();redraw()}
+["a","b"].forEach(function(k){var e=$("#vzh"+k),on=false;function mv(x,y){RU[k]=[Math.max(0,Math.min(1,x)),Math.max(0,Math.min(1,y))];rulDraw()}
+ e.addEventListener("pointerdown",function(v){on=true;e.setPointerCapture(v.pointerId);v.preventDefault()});e.addEventListener("pointermove",function(v){if(!on)return;var r=cv.getBoundingClientRect();mv((v.clientX-r.left)/r.width,(v.clientY-r.top)/r.height)});e.addEventListener("pointerup",function(){on=false});e.addEventListener("pointercancel",function(){on=false});
+ e.addEventListener("keydown",function(v){var d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[v.key];if(!d)return;v.preventDefault();mv(RU[k][0]+d[0]*.005,RU[k][1]+d[1]*.005)})});
 function pickLogo(){pickFile("image/*",function(f){readImg(f,function(im){LIMG=im;buildMask();S.mode="logo";build();redraw()})})}
 $("#vzt").addEventListener("input",function(e){S.text=e.target.value;redraw()});
 $("#vzh").addEventListener("input",function(e){S.w=e.target.value;redraw()});
@@ -293,6 +306,8 @@ function order(){var f=document.getElementById("leadForm");if(!f)return;var q=fu
  if(q("size")&&curSize)q("size").value=curSize;if(q("calc"))q("calc").value=cur;
  var what=S.mode==="logo"?"логотип/макет":"текст «"+S.text.replace(/\n/g," / ")+"», шрифт "+(FONTS[S.fi][2]||FONTS[S.fi][0])+(FONTS[S.fi][1]==="d"?" (подвійна лінія)":"");
  if(q("description"))q("description").value="Візуалізатор: "+what+", колір "+COL[S.ci][1]+", підкладка: "+({fig:"фігурна",rect:"прямокутна",none:"без підкладки"})[S.back]+", анімація: "+$("#vza .on").textContent;
+ var dt=f.querySelector("details.fd"),fi=q("'files[]'");if(dt)dt.open=true;
+ if(fi&&window.DataTransfer)try{cv.toBlob(function(b){if(!b)return;try{var T=new DataTransfer(),nm="vizualizaciya.jpg";[].forEach.call(fi.files,function(x){if(x.name!==nm&&T.items.length<4)T.items.add(x)});T.items.add(new File([b],nm,{type:"image/jpeg"}));fi.files=T.files;fi.dispatchEvent(new Event("change",{bubbles:true}))}catch(e){}},"image/jpeg",.88)}catch(e){}
  document.getElementById("order").scrollIntoView({behavior:"smooth"})}
 build();$("#vzoffv").textContent=S.off+" мм";redraw();
 load().then(function(){redraw()});loadPubFonts();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);

@@ -1,0 +1,29 @@
+// Роботи з фільтром і відгуки. Дані власник веде в CRM (вкладка «Сайт»): pub/works, pub/reviews, фото в pub/wi_<id>.
+(function(){var d=document,EN=d.documentElement.lang==="en",U="https://firestore.googleapis.com/v1/projects/neonio-a0e8b/databases/(default)/documents/pub/",K="?key=AIzaSyCgE4JKUCAQJqTXDdnBSabGOVJK8IhNUpA";
+var T=EN?{all:"All",cafe:"Cafes & restaurants",salon:"Beauty salons",shop:"Shops",home:"Home & events",office:"Offices",neon:"Neon",halo:"Halo-lit",letters:"3D letters",box:"Lightbox",cm:"cm",like:"Get a similar one",none:"Nothing in this category yet.",err:"Couldn’t load the works. Please refresh the page.",as:"Similar to: "}:{all:"Усі",cafe:"Кафе й ресторани",salon:"Салони краси",shop:"Магазини",home:"Дім і події",office:"Офіси",neon:"Неон",halo:"Контражур",letters:"Об’ємні літери",box:"Лайтбокс",cm:"см",like:"Хочу схожу",none:"У цій категорії поки порожньо.",err:"Не вдалося завантажити роботи. Оновіть сторінку.",as:"Схожа на: "};
+var ENN={"Ти просто WOW":"“Ty prosto WOW”","Бургер":"Burger","Силует":"Silhouette","Шаурма на пательні":"Shawarma","Екопарк":"Ecopark","Шо ти?":"“Sho ty?”","Фігурний лайтбокс":"Shaped lightbox"};
+function el(t,c,x){var e=d.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function get(id){return fetch(U+id+K).then(function(r){return r.ok?r.json():null}).then(function(x){try{return x&&JSON.parse(x.fields.j.stringValue)}catch(e){return null}}).catch(function(){return null})}
+var MEM={};function img(id){return MEM[id]=MEM[id]||fetch(U+"wi_"+id+K).then(function(r){return r.ok?r.json():null}).then(function(x){var s=x&&x.fields&&x.fields.d&&x.fields.d.stringValue||"";return/^data:image\/(jpeg|png|webp);base64,/.test(s)?s:""}).catch(function(){return""})}
+var io="IntersectionObserver"in window?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var i=e.target;img(i.dataset.id).then(function(s){if(s)i.src=s;else i.closest(".wk1,.rv1").classList.add("noi")})})},{rootMargin:"500px"}):null;
+function pic(o,alt){var i=new Image();i.alt=alt;i.decoding="async";if(o.src&&/^\/img\//.test(o.src)){i.loading="lazy";i.src=o.src}else{i.dataset.id=o.id;if(io)io.observe(i);else img(o.id).then(function(s){i.src=s})}return i}
+var fx=0;function money(p){if(!EN)return"≈ "+Math.round(p).toLocaleString("uk-UA")+" грн";return fx?"≈ €"+Math.round(p/fx/5)*5:"≈ "+Math.round(p).toLocaleString("en-US")+" UAH"}
+window.NEO_FX=function(){return window.__nfx=window.__nfx||fetch("https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode=EUR&json").then(function(r){return r.json()}).then(function(x){var v=+x[0].rate;return v>20&&v<200?v:0}).catch(function(){return 0})};
+
+// ---- роботи
+var box=d.getElementById("works-list");if(box){Promise.all([get("works"),EN?window.NEO_FX():0]).then(function(a){fx=a[1];return a[0]||fetch("/js/works-base.json").then(function(r){return r.json()})}).then(function(L){
+ L=L.filter(function(o){return!o.off});var bar=d.getElementById("works-bar"),cats=["cafe","salon","shop","home","office"].filter(function(c){return L.some(function(o){return o.c===c})}),cur=location.hash.slice(1);if(cats.indexOf(cur)<0)cur="all";
+ ["all"].concat(cats).forEach(function(c){var b=el("button","fch",T[c]),n=el("span","",String(c==="all"?L.length:L.filter(function(o){return o.c===c}).length));b.type="button";b.dataset.c=c;b.appendChild(n);bar.appendChild(b)});
+ var cards=L.map(function(o){var nm=EN&&o.ne||EN&&ENN[o.n]||o.n,f=el("figure","wk1"),ph=el("div","wk1-p"),i=pic(o,T[o.t]?T[o.t]+": "+nm:nm),c=el("figcaption"),inf=[T[o.t],o.s&&(/[a-zа-яіїє]/i.test(o.s)?o.s:o.s+" "+T.cm)].filter(Boolean).join(" · ");ph.appendChild(i);f.appendChild(ph);c.appendChild(el("b","",nm));if(inf)c.appendChild(el("span","",inf));if(+o.p>0)c.appendChild(el("strong","",money(+o.p)));
+  var b=el("button","wk1-b",T.like);b.type="button";b.addEventListener("click",function(){var t=d.querySelector("#leadForm [name=description]"),or=d.getElementById("order");if(t){t.value=T.as+nm+(inf?" ("+inf+")":"")+"\n";setTimeout(function(){t.focus({preventScroll:true})},700)}if(or)or.scrollIntoView({behavior:"smooth"})});c.appendChild(b);f.appendChild(c);f.dataset.c=o.c||"";box.appendChild(f);return f});
+ var none=el("p","mut",T.none);none.hidden=true;box.after(none);
+ function set(c,anim){cur=c;[].forEach.call(bar.children,function(b){b.setAttribute("aria-pressed",b.dataset.c===c)});var run=function(){var n=0;cards.forEach(function(f){var on=c==="all"||f.dataset.c===c;f.hidden=!on;if(on)n++});none.hidden=n>0};
+  if(anim&&d.startViewTransition&&!matchMedia("(prefers-reduced-motion:reduce)").matches){cards.forEach(function(f,i){f.style.viewTransitionName="w"+i});d.startViewTransition(run).finished.then(function(){cards.forEach(function(f){f.style.viewTransitionName=""})})}else run()}
+ bar.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;history.replaceState(null,"",b.dataset.c==="all"?location.pathname:"#"+b.dataset.c);set(b.dataset.c,true)});set(cur)
+}).catch(function(){box.appendChild(el("p","mut",T.err))})}
+
+// ---- відгуки: блок з'являється, лише коли є справжні відгуки
+var rs=d.getElementById("reviews");if(rs)get("reviews").then(function(L){L=(L||[]).filter(function(o){return!o.off&&o.x});if(!L.length)return;var g=rs.querySelector(".rvs");
+ L.slice(0,12).forEach(function(o){var f=el("figure","rv1"+(o.im?"":" noi"));if(o.im){var p=el("div","rv1-p");p.appendChild(pic({id:o.id},o.n||""));f.appendChild(p)}var b=el("blockquote","",(EN&&o.xe)||o.x),c=el("figcaption");c.appendChild(el("b","",o.n||""));if(o.w)c.appendChild(el("span","",o.w));
+  if(/^https:\/\//.test(o.u||"")){var a=el("a","",/instagram/.test(o.u)?"Instagram":/google|goo\.gl/.test(o.u)?"Google":"↗");a.href=o.u;a.target="_blank";a.rel="noopener nofollow";c.appendChild(a)}f.appendChild(b);f.appendChild(c);g.appendChild(f)});rs.hidden=false});
+})();
