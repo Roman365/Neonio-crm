@@ -93,7 +93,9 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--ln);vertica
 th{color:var(--mut);font-weight:600;font-size:12px}
 tr.o{cursor:pointer}tr.o:hover td{background:color-mix(in srgb,var(--cy) 7%,transparent)}
 .grt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;color:color-mix(in srgb,#7c4dff 65%,var(--ink));background:color-mix(in srgb,#7c4dff 15%,transparent);vertical-align:middle;white-space:nowrap}
-tr.grh td{padding:10px 12px 8px;border-bottom:0}
+tr.grh,tr.o.gri{--gb:color-mix(in srgb,var(--mut) 13%,var(--sf))}
+tr.grh td{padding:10px 12px 8px;border-bottom:0;background:var(--gb)}
+tr.o.gri td,tr.o.gri:hover td{background:var(--gb)}tr.o.gri:not(.grl) td{border-bottom:0}
 .grx{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}
 .grb{border:1px solid color-mix(in srgb,#7c4dff 55%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px}.grb.e{border-color:var(--ln)}
 .gri1{display:flex;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--ln);background:none;color:var(--ink);font:inherit;text-align:left;padding:8px 0;min-height:44px;cursor:pointer}.gri1:disabled{cursor:default;opacity:1}.gri1>span:nth-of-type(1){flex:1;min-width:0;overflow-wrap:anywhere}.gri1 b.p{white-space:nowrap}
@@ -340,7 +342,9 @@ main{padding-bottom:90px}
 .otl .chs .chip,.otl2 .chip{flex:none;white-space:nowrap;min-height:36px;padding:0 14px}
 .otl2 label{flex:none;margin-left:0!important}.otl2 select{min-height:36px;padding:0 8px}
 #list tr.o{display:grid;grid-template-columns:60px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:10px;position:relative}
-#list tr.grh{display:block;border:0!important;padding:0!important;background:none!important}#list tr.grh td{display:block;border:0;padding:8px 4px 2px}#list tr.grh td::before{display:none}
+#list tr.grh,#list tr.o.gri{background:var(--gb)!important;border-radius:0;border-top:0;border-bottom:0;margin-top:0!important;margin-bottom:0!important;box-shadow:none}
+#list tr.o.gri td,#list tr.o.gri:hover td{background:none}
+#list tr.grh{display:block;padding:0!important;border-top:1px solid var(--ln);border-radius:12px 12px 0 0}#list tr.o.grl{border-bottom:1px solid var(--ln);border-radius:0 0 12px 12px;margin-bottom:10px!important}#list tr.grh td{display:block;border:0;padding:10px 10px 2px;background:none}#list tr.grh td::before{display:none}
 #list tr.o td{display:block;border:0;padding:0;text-align:left}
 #list tr.o td::before{display:none}
 #list tr.o .c-name,#list tr.o .nm{display:contents}
