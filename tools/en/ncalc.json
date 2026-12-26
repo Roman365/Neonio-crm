@@ -1,0 +1,158 @@
+[
+[
+"\"Не вдалося прочитати SVG-файл.\"",
+"\"Couldn’t read the SVG file.\""
+],
+[
+"\"У SVG не знайдено ліній.\"",
+"\"No lines found in the SVG.\""
+],
+[
+"\"Браузер не зміг прочитати макет.\"",
+"\"Your browser couldn’t read the artwork.\""
+],
+[
+"\"У SVG не знайдено ліній із кольором. Переведіть текст у криві й задайте колір обведення.\"",
+"\"No coloured lines found in the SVG. Convert text to curves and set a stroke colour.\""
+],
+[
+"\"У DXF не знайдено розділу ENTITIES (потрібен ASCII DXF).\"",
+"\"No ENTITIES section in the DXF (an ASCII DXF is needed).\""
+],
+[
+"\"У DXF не знайдено ліній, дуг чи полілній.\"",
+"\"No lines, arcs or polylines found in the DXF.\""
+],
+[
+"\"шар «\"+k+\"»\"",
+"\"layer “\"+k+\"”\""
+],
+[
+"+' м · '+g.n+' шт.<",
+"+' m · '+g.n+' pcs<"
+],
+[
+"aria-label=\"Що це за лінії\"",
+"aria-label=\"What these lines are\""
+],
+[
+">Неон</option>",
+">Neon</option>"
+],
+[
+">Контур порізки підкладки</option>",
+">Backing cutting contour</option>"
+],
+[
+">Не рахувати</option>",
+">Ignore</option>"
+],
+[
+"\"Оберіть хоча б одну групу ліній як неон.\"",
+"\"Choose at least one group of lines as neon.\""
+],
+[
+"\"Неон: <b>\"",
+"\"Neon: <b>\""
+],
+[
+"\" м</b>, \"",
+"\" m</b>, \""
+],
+[
+"\" шт. · Контур порізки: <b>\"",
+"\" pcs · Cutting contour: <b>\""
+],
+[
+"\"немає\"",
+"\"none\""
+],
+[
+"\"</b> · Розмір макета: <b>\"",
+"\"</b> · Artwork size: <b>\""
+],
+[
+"\"</b> · Розмір: <b>\"",
+"\"</b> · Size: <b>\""
+],
+[
+"\" см</b>\"",
+"\" cm</b>\""
+],
+[
+"\"Файл завеликий (понад 15 МБ).\"",
+"\"The file is too large (over 15 MB).\""
+],
+[
+"\"Формат .\"+ext+\" калькулятор не читає: збережіть макет у SVG (у CorelDRAW: Файл → Експорт → SVG, одиниці в міліметрах).\"",
+"\"The calculator can’t read .\"+ext+\" files. Save the artwork as SVG (in CorelDRAW: File → Export → SVG, units in millimetres).\""
+],
+[
+"\"Підтримуються файли SVG та DXF.\"",
+"\"SVG and DXF files are supported.\""
+],
+[
+"\"Не вдалося прочитати макет.\"",
+"\"Couldn’t read the artwork.\""
+],
+[
+"\"✅ Макет «\"+name+\"»: \"",
+"\"✅ Artwork “\"+name+\"”: \""
+],
+[
+"\" см · неон \"",
+"\" cm · neon \""
+],
+[
+"\" · контур \"+f1",
+"\" · contour \"+f1"
+],
+[
+"\". Одиниць у файлі не вказано, припустили міліметри/пікселі: якщо розмір неправильний, виправте ширину нижче — довжини перерахуються пропорційно.\"",
+"\". The file has no units, so we assumed millimetres or pixels. If the size is wrong, correct the width and the lengths will update.\""
+],
+[
+"\" Частину об’єктів (текст, штрихування) пропущено: переведіть їх у криві.\"",
+"\" Some objects (text, hatching) were skipped. Convert them to curves.\""
+],
+[
+"\"Не вдалося прочитати файл.\"",
+"\"Couldn’t read the file.\""
+],
+[
+"\"Вкажіть ширину, висоту й довжину неону\"",
+"\"Enter the width, height and neon length\""
+],
+[
+"(el===1?\"лінія\":\"ліній\")",
+"(el===1?\"line\":\"lines\")"
+],
+[
+"\" · контур підкладки \"",
+"\" · backing contour \""
+],
+[
+"\" · без підкладки\"",
+"\" · no backing\""
+],
+[
+"\"Ціну назвемо після заявки\"",
+"\"We’ll quote after your request\""
+],
+[
+"\"Розрахунок на сайті: \"",
+"\"Website estimate: \""
+],
+[
+"\" (файл завеликий, надішліть його менеджеру)\"",
+"\" (file too large, please send it to us)\""
+],
+[
+"\" м\"",
+"\" m\""
+],
+[
+"\" м, \"",
+"\" m, \""
+]
+]
